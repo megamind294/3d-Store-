@@ -91,5 +91,5 @@
 
 - [x] Run `npm ci`, lint, typecheck, unit/component tests, and production build from the completed tree.
 - [x] Update documentation with only observed results; mark milestone 1 `Review` until GitHub CI confirms the pushed commit.
-- [ ] Push the reviewed commit(s), inspect GitHub CI and repository status, then mark `Complete` only if remote evidence satisfies the exit criteria.
-- [ ] Commit documentation with `docs: record milestone 1 delivery evidence`.
+- [x] Push the reviewed commit(s), inspect GitHub CI and repository status, then mark `Complete` only if remote evidence satisfies the exit criteria.
+- [x] Commit documentation with `docs: record milestone 1 delivery evidence`.

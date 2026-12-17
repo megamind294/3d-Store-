@@ -7,7 +7,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 | Milestone | Status | Exit evidence |
 | --- | --- | --- |
 | 0. Product design and architecture | Complete | Approved design, staged roadmap, asset ledger, repository conventions recorded. |
-| 1. Runnable foundation and first 3D scene | Review | Clean install/build; CI; responsive shell; navigable procedural showroom; WebGL and reduced-motion fallback. |
+| 1. Runnable foundation and first 3D scene | Complete | Clean install/build; CI; responsive shell; navigable procedural showroom; WebGL and reduced-motion fallback. |
 | 2. Persisted catalog/API and product inspection | Planned | PostgreSQL/Prisma migration and seed; validated catalog services; search/filter; shared product inspection; scene markers use persisted product IDs. |
 | 3. Cart and inventory-aware simulated checkout | Planned | Persistent cart; server repricing; idempotent guest checkout; transactional stock decrement; conflict/concurrency tests; secure receipt token; explicit no-payment messaging. |
 | 4. Customer/admin authentication and authorization | Planned | Email/password registration/login/logout; secure revocable sessions; account-owned history; server-verified admin role; shared-persistence rate limits; safe admin bootstrap; authorization tests. |
@@ -23,9 +23,9 @@ The roadmap advances only from repository evidence and verification. A new autom
 - [x] Asset attribution ledger created.
 - [x] Design accepted through the subsequent explicit instruction to build the project.
 
-## Current milestone review
+## Next milestone
 
-Milestone 1 is implemented and locally verified. It remains in `Review` until the feature branch is pushed and GitHub Actions confirms the clean CI workflow. Milestone 2 will replace preview data with PostgreSQL/Prisma persistence, validated catalog services, search/filtering, shared product inspection, and stable persisted product IDs.
+Milestone 1 is implemented and verified locally and in GitHub Actions. Milestone 2 will replace preview data with PostgreSQL/Prisma persistence, validated catalog services, search/filtering, shared product inspection, and stable persisted product IDs.
 
 ## Progress log
 
@@ -46,3 +46,5 @@ Milestone 1 is implemented and locally verified. It remains in `Review` until th
 - Added default list mode, WebGL capability handling, reduced-motion reporting, and a renderer error boundary that preserves the complete catalog.
 - Local verification before publication: clean install, lint, TypeScript, 11 component/unit tests, and optimized production build all pass. Remote CI is still required before milestone completion.
 - Known scope boundary: milestone 1 uses six in-memory preview products. Server-owned catalog data and real persistence begin in milestone 2; cart and simulated checkout begin in milestone 3.
+- Published commit `1787c2647d0d9cb902fbb0334157c9c5d071a184` on `feat/milestone-1-foundation` and opened pull request #1.
+- GitHub Actions `Quality gates` run 50117514475 completed successfully for the pull request implementation commit; milestone 1 exit evidence is satisfied.
