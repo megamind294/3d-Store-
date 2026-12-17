@@ -6,8 +6,8 @@ The roadmap advances only from repository evidence and verification. A new autom
 
 | Milestone | Status | Exit evidence |
 | --- | --- | --- |
-| 0. Product design and architecture | In progress | Approved design, staged roadmap, asset ledger, repository conventions recorded. |
-| 1. Runnable foundation and first 3D scene | Planned | Clean install/build; CI; responsive shell; navigable procedural showroom; WebGL and reduced-motion fallback. |
+| 0. Product design and architecture | Complete | Approved design, staged roadmap, asset ledger, repository conventions recorded. |
+| 1. Runnable foundation and first 3D scene | Review | Clean install/build; CI; responsive shell; navigable procedural showroom; WebGL and reduced-motion fallback. |
 | 2. Persisted catalog/API and product inspection | Planned | PostgreSQL/Prisma migration and seed; validated catalog services; search/filter; shared product inspection; scene markers use persisted product IDs. |
 | 3. Cart and inventory-aware simulated checkout | Planned | Persistent cart; server repricing; idempotent guest checkout; transactional stock decrement; conflict/concurrency tests; secure receipt token; explicit no-payment messaging. |
 | 4. Customer/admin authentication and authorization | Planned | Email/password registration/login/logout; secure revocable sessions; account-owned history; server-verified admin role; shared-persistence rate limits; safe admin bootstrap; authorization tests. |
@@ -21,11 +21,11 @@ The roadmap advances only from repository evidence and verification. A new autom
 - [x] Product intent, non-goals, architecture, trust boundaries, and test strategy documented.
 - [x] Six implementation stages and evidence-based exit criteria documented.
 - [x] Asset attribution ledger created.
-- [ ] Design reviewed and approved before implementation planning.
+- [x] Design accepted through the subsequent explicit instruction to build the project.
 
-## Next milestone after design approval
+## Current milestone review
 
-Create the detailed implementation plan for milestone 1. Before installing dependencies, verify current compatible stable versions from official Next.js, React, React Three Fiber/Drei, Three.js, Node.js, TypeScript, and testing documentation. Commit the lockfile and record exact versions. Do not add Prisma/PostgreSQL until milestone 2 unless a minimal health-check boundary is needed by the approved plan.
+Milestone 1 is implemented and locally verified. It remains in `Review` until the feature branch is pushed and GitHub Actions confirms the clean CI workflow. Milestone 2 will replace preview data with PostgreSQL/Prisma persistence, validated catalog services, search/filtering, shared product inspection, and stable persisted product IDs.
 
 ## Progress log
 
@@ -37,3 +37,12 @@ Create the detailed implementation plan for milestone 1. Before installing depen
 - Selected a single Next.js full-stack application with isolated 3D and domain-service boundaries.
 - Recorded the security model, accessibility fallback, asset policy, test strategy, and staged roadmap.
 - Resolved builder-review decisions: guest checkout before authentication, PLN-only integer money, immediate stock decrement and cancellation restock, idempotency, local email/password authentication, repository-managed media, append-only audit history, and WCAG 2.2 AA acceptance.
+
+### 2026-12-17 — Milestone 1 implementation ready for remote review
+
+- Added the locked Next.js 16.5.3 / React 19.3.1 foundation and pull-request CI on Node.js 24.
+- Verified Three.js 0.187.0, React Three Fiber 9.8.2, and Drei 10.7.9 peer compatibility before implementation. TypeScript was pinned to 6.0.3 for `eslint-config-next` compatibility; ESLint was pinned to 9.39.5 for its bundled plugin peer ranges.
+- Built an original procedural technology showroom with bounded keyboard navigation, orbit/touch controls, clickable product displays, and synchronized HTML product inspection.
+- Added default list mode, WebGL capability handling, reduced-motion reporting, and a renderer error boundary that preserves the complete catalog.
+- Local verification before publication: clean install, lint, TypeScript, 11 component/unit tests, and optimized production build all pass. Remote CI is still required before milestone completion.
+- Known scope boundary: milestone 1 uses six in-memory preview products. Server-owned catalog data and real persistence begin in milestone 2; cart and simulated checkout begin in milestone 3.
