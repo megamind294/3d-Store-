@@ -88,6 +88,6 @@
 
 - [x] Run clean install, Prisma format/validate/generate, lint, typecheck, tests, production build, and diff check.
 - [x] Request whole-branch review and fix Critical/Important findings.
-- [ ] Publish the reviewed branch, open a stacked PR, and inspect GitHub PostgreSQL CI.
-- [ ] Mark milestone 2 complete only when remote migration, seed, integration test, and quality gates pass.
-- [ ] Commit with `docs: record milestone 2 delivery evidence`.
+- [x] Publish the reviewed branch, open a stacked PR, and inspect GitHub PostgreSQL CI.
+- [x] Mark milestone 2 complete only when remote migration, seed, integration test, and quality gates pass.
+- [x] Commit with `docs: record milestone 2 delivery evidence`.

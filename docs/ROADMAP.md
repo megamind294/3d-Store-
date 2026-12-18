@@ -8,7 +8,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 | --- | --- | --- |
 | 0. Product design and architecture | Complete | Approved design, staged roadmap, asset ledger, repository conventions recorded. |
 | 1. Runnable foundation and first 3D scene | Complete | Clean install/build; CI; responsive shell; navigable procedural showroom; WebGL and reduced-motion fallback. |
-| 2. Persisted catalog/API and product inspection | Review | PostgreSQL/Prisma migration and seed; validated catalog services; search/filter; shared product inspection; scene markers use persisted product IDs. |
+| 2. Persisted catalog/API and product inspection | Complete | PostgreSQL/Prisma migration and seed; validated catalog services; search/filter; shared product inspection; scene markers use persisted product IDs. |
 | 3. Cart and inventory-aware simulated checkout | Planned | Persistent cart; server repricing; idempotent guest checkout; transactional stock decrement; conflict/concurrency tests; secure receipt token; explicit no-payment messaging. |
 | 4. Customer/admin authentication and authorization | Planned | Email/password registration/login/logout; secure revocable sessions; account-owned history; server-verified admin role; shared-persistence rate limits; safe admin bootstrap; authorization tests. |
 | 5. Product, inventory, and order administration | Planned | Repository-managed media; validated product lifecycle; append-only inventory/admin audit; protected order workflow; transactional cancellation restock; focused integration/E2E tests. |
@@ -25,7 +25,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 
 ## Current milestone review
 
-Milestone 2 is implemented locally and remains in `Review` until the stacked feature branch proves migration, seed, database integration tests, and all quality gates in GitHub Actions. Milestone 3 will add the persistent cart and inventory-aware simulated checkout only after that evidence is green.
+Milestone 2 is complete. Milestone 3 will add the persistent cart and inventory-aware simulated checkout; it has not started in this run.
 
 ## Progress log
 
@@ -57,3 +57,5 @@ Milestone 2 is implemented locally and remains in `Review` until the stacked fea
 - Added server-rendered URL filter and pagination controls, empty/error states, synchronized HTML/3D selection, and availability-only public inventory output.
 - Independent review identified and the implementation now addresses unsafe database-test targeting, production connection-pool reuse, exact-stock disclosure, permissive numeric parsing, fractional-price controls, missing real-repository coverage, and one-way scene selection state.
 - Local verification passes with 34 unit/component tests; four PostgreSQL integration tests are intentionally skipped because this host has neither PostgreSQL nor Docker. The integration suite requires a dedicated `TEST_DATABASE_URL`; GitHub Actions provisions PostgreSQL 16, seeds twice to prove idempotency, and runs those tests before milestone completion.
+- Published commit `dccc049381ffdec8bb2a39244ff0c7e47e06c2c5` on `feat/milestone-2-catalog` and opened stacked pull request #2 against the still-open Milestone 1 branch.
+- GitHub Actions `Quality gates` run 50353758981 completed successfully, including PostgreSQL migration, two consecutive seeds, all four database integration tests, lint, typecheck, the complete test suite, and production build. Milestone 2 exit evidence is satisfied.
