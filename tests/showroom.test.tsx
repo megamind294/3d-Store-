@@ -5,7 +5,7 @@ import {ExperienceSwitcher} from '../components/experience/ExperienceSwitcher';
 import {CameraGuide} from '../components/scene/CameraRig';
 import {SHOP_ORBIT_CONTROLS} from '../components/scene/ShopScene';
 import {ProductFallback} from '../components/shop/ProductFallback';
-import {previewProducts} from '../components/shop/products';
+import {testProducts} from './fixtures/catalog';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -14,7 +14,7 @@ afterEach(() => {
 
 describe('semantic showroom fallback', () => {
   it('exposes every showroom product as a real HTML control', () => {
-    render(<ProductFallback products={previewProducts}/>);
+    render(<ProductFallback products={testProducts}/>);
 
     for (const name of [
       'Arc One Headphones',
@@ -30,7 +30,7 @@ describe('semantic showroom fallback', () => {
 
   it('inspects a product without requiring canvas interaction', async () => {
     const user = userEvent.setup();
-    render(<ProductFallback products={previewProducts}/>);
+    render(<ProductFallback products={testProducts}/>);
 
     await user.click(screen.getByRole('button', {name: 'Inspect Lumen Mechanical Keyboard'}));
 

@@ -1,10 +1,11 @@
 'use client';
 
 import {useState, type CSSProperties} from 'react';
-import {formatPrice, type ProductPreview} from './products';
+import {formatPrice} from '../../lib/catalog/format';
+import type {CatalogProduct} from '../../lib/catalog/types';
 
 type ProductFallbackProps = {
-  products: ProductPreview[];
+  products: CatalogProduct[];
   selectedId?: string;
   onSelect?: (id: string) => void;
   compact?: boolean;
@@ -35,7 +36,7 @@ export function ProductFallback({products, selectedId, onSelect, compact = false
             onClick={() => select(product.id)}
           >
             <span className="product-orb" style={{'--product-accent': product.accent} as CSSProperties} aria-hidden="true"/>
-            <span><small>{product.category}</small>{product.name}</span>
+            <span><small>{product.category.name}</small>{product.name}</span>
             <strong>{formatPrice(product.priceGrosz)}</strong>
           </button>
         ))}
@@ -45,7 +46,7 @@ export function ProductFallback({products, selectedId, onSelect, compact = false
         <h3>{selected.name}</h3>
         <p>{selected.description}</p>
         <strong>{formatPrice(selected.priceGrosz)}</strong>
-        <span>Persistent catalog and cart arrive in milestone 2–3.</span>
+        <span>{selected.inStock ? 'In stock' : 'Currently out of stock'}</span>
       </aside>
     </div>
   );
