@@ -1,7 +1,8 @@
 'use client';
 
 import {useEffect} from 'react';
-import {previewProducts, type ProductPreview} from '../shop/products';
+import type {CatalogProduct} from '../../lib/catalog/types';
+import {getSceneProducts, sceneProductState, type SceneProduct} from './scene-products';
 
 function Shelf({x}: {x: number}) {
   return (
@@ -12,9 +13,9 @@ function Shelf({x}: {x: number}) {
   );
 }
 
-function ProductDisplay({product, onSelect}: {product: ProductPreview; onSelect: (id: string) => void}) {
+function ProductDisplay({product, selected, onSelect}: {product: SceneProduct; selected: boolean; onSelect: (id: string) => void}) {
   return (
-    <group position={product.position}>
+    <group position={product.scenePosition} scale={selected ? 1.18 : 1}>
       <mesh
         castShadow
         onClick={(event) => { event.stopPropagation(); onSelect(product.id); }}
@@ -22,13 +23,13 @@ function ProductDisplay({product, onSelect}: {product: ProductPreview; onSelect:
         onPointerLeave={() => { document.body.style.cursor = 'default'; }}
       >
         <boxGeometry args={[.52, .52, .52]}/>
-        <meshStandardMaterial color={product.accent} emissive={product.accent} emissiveIntensity={.22} metalness={.5} roughness={.25}/>
+        <meshStandardMaterial color={product.accent} emissive={product.accent} emissiveIntensity={selected ? .72 : .22} metalness={.5} roughness={.25}/>
       </mesh>
     </group>
   );
 }
 
-export function Showroom({onSelect}: {onSelect: (id: string) => void}) {
+export function Showroom({products, selectedId, onSelect}: {products: CatalogProduct[]; selectedId: string; onSelect: (id: string) => void}) {
   useEffect(() => () => {
     document.body.style.cursor = 'default';
   }, []);
@@ -46,7 +47,9 @@ export function Showroom({onSelect}: {onSelect: (id: string) => void}) {
       <Shelf x={-4.2}/><Shelf x={4.2}/>
       <mesh position={[0, .55, -2.4]} castShadow receiveShadow><boxGeometry args={[3.4, .18, 1.35]}/><meshStandardMaterial color="#30364f" metalness={.6} roughness={.32}/></mesh>
       <mesh position={[0, .22, -2.4]} castShadow><boxGeometry args={[2.7, .7, .75]}/><meshStandardMaterial color="#151a2b" metalness={.45}/></mesh>
-      {previewProducts.map((product) => <ProductDisplay key={product.id} product={product} onSelect={onSelect}/>)}
+      {getSceneProducts(products).map((product) => (
+        <ProductDisplay key={product.id} product={product} selected={sceneProductState(product, selectedId) === 'selected'} onSelect={onSelect}/>
+      ))}
     </>
   );
 }

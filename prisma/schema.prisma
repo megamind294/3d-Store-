@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProductStatus {
+  ACTIVE
+  DRAFT
+  ARCHIVED
+}
+
+model Category {
+  id       String    @id
+  slug     String    @unique
+  name     String
+  products Product[]
+}
+
+model Product {
+  id          String        @id
+  sku         String        @unique
+  slug        String        @unique
+  name        String
+  description String
+  priceGrosz  Int
+  stock       Int
+  status      ProductStatus @default(ACTIVE)
+  featured    Boolean       @default(false)
+  accent      String
+  sceneX      Float?
+  sceneY      Float?
+  sceneZ      Float?
+  categoryId  String
+  category    Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([categoryId, status])
+  @@index([status, featured])
+  @@index([priceGrosz])
+}

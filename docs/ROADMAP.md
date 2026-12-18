@@ -8,7 +8,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 | --- | --- | --- |
 | 0. Product design and architecture | Complete | Approved design, staged roadmap, asset ledger, repository conventions recorded. |
 | 1. Runnable foundation and first 3D scene | Complete | Clean install/build; CI; responsive shell; navigable procedural showroom; WebGL and reduced-motion fallback. |
-| 2. Persisted catalog/API and product inspection | Planned | PostgreSQL/Prisma migration and seed; validated catalog services; search/filter; shared product inspection; scene markers use persisted product IDs. |
+| 2. Persisted catalog/API and product inspection | Complete | PostgreSQL/Prisma migration and seed; validated catalog services; search/filter; shared product inspection; scene markers use persisted product IDs. |
 | 3. Cart and inventory-aware simulated checkout | Planned | Persistent cart; server repricing; idempotent guest checkout; transactional stock decrement; conflict/concurrency tests; secure receipt token; explicit no-payment messaging. |
 | 4. Customer/admin authentication and authorization | Planned | Email/password registration/login/logout; secure revocable sessions; account-owned history; server-verified admin role; shared-persistence rate limits; safe admin bootstrap; authorization tests. |
 | 5. Product, inventory, and order administration | Planned | Repository-managed media; validated product lifecycle; append-only inventory/admin audit; protected order workflow; transactional cancellation restock; focused integration/E2E tests. |
@@ -23,9 +23,9 @@ The roadmap advances only from repository evidence and verification. A new autom
 - [x] Asset attribution ledger created.
 - [x] Design accepted through the subsequent explicit instruction to build the project.
 
-## Next milestone
+## Current milestone review
 
-Milestone 1 is implemented and verified locally and in GitHub Actions. Milestone 2 will replace preview data with PostgreSQL/Prisma persistence, validated catalog services, search/filtering, shared product inspection, and stable persisted product IDs.
+Milestone 2 is complete. Milestone 3 will add the persistent cart and inventory-aware simulated checkout; it has not started in this run.
 
 ## Progress log
 
@@ -48,3 +48,14 @@ Milestone 1 is implemented and verified locally and in GitHub Actions. Milestone
 - Known scope boundary: milestone 1 uses six in-memory preview products. Server-owned catalog data and real persistence begin in milestone 2; cart and simulated checkout begin in milestone 3.
 - Published commit `1787c2647d0d9cb902fbb0334157c9c5d071a184` on `feat/milestone-1-foundation` and opened pull request #1.
 - GitHub Actions `Quality gates` run 50117514475 completed successfully for the pull request implementation commit; milestone 1 exit evidence is satisfied.
+
+### 2026-12-18 — Milestone 2 implementation ready for remote database verification
+
+- Added Prisma 7.10.1 with the PostgreSQL adapter, an initial migration, non-negative price/stock constraints, five categories, six published products, and one unpublished test fixture in the idempotent seed.
+- Replaced client-owned preview prices and inventory with server-owned catalog records and stable persisted IDs shared by the HTML catalog and 3D scene.
+- Added strict decimal-only Zod validation, parameterized Prisma search/category/availability/price/sort filters, bounded 24-item pagination, and a controlled catalog API that validates before opening the database.
+- Added server-rendered URL filter and pagination controls, empty/error states, synchronized HTML/3D selection, and availability-only public inventory output.
+- Independent review identified and the implementation now addresses unsafe database-test targeting, production connection-pool reuse, exact-stock disclosure, permissive numeric parsing, fractional-price controls, missing real-repository coverage, and one-way scene selection state.
+- Local verification passes with 34 unit/component tests; four PostgreSQL integration tests are intentionally skipped because this host has neither PostgreSQL nor Docker. The integration suite requires a dedicated `TEST_DATABASE_URL`; GitHub Actions provisions PostgreSQL 16, seeds twice to prove idempotency, and runs those tests before milestone completion.
+- Published commit `dccc049381ffdec8bb2a39244ff0c7e47e06c2c5` on `feat/milestone-2-catalog` and opened stacked pull request #2 against the still-open Milestone 1 branch.
+- GitHub Actions `Quality gates` run 50353758981 completed successfully, including PostgreSQL migration, two consecutive seeds, all four database integration tests, lint, typecheck, the complete test suite, and production build. Milestone 2 exit evidence is satisfied.

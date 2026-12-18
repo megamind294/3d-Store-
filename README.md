@@ -1,30 +1,37 @@
 # Immersive 3D Shop
 
-A portfolio storefront for **NOVA**, a contemporary technology shop. The first milestone combines an original procedural 3D showroom with a dependable conventional catalog that remains usable when WebGL is unavailable or the customer prefers a list.
+A portfolio storefront for **NOVA**, a contemporary technology shop. It combines an original procedural 3D showroom with a PostgreSQL-backed conventional catalog that remains usable when WebGL is unavailable or the customer prefers a list.
 
 > This is a demonstration project. Checkout will be simulated and will never process a payment or charge a customer.
 
-## Milestone 1 experience
+## Current experience
 
 - Responsive Next.js storefront shell with an explicit no-payment notice.
 - Client-only React Three Fiber showroom with original shelves, display tables, lighting, and six clickable product displays.
 - Bounded `W A S D` movement, arrow-key turning, `Esc` reset, and orbit/touch controls.
 - Reduced-motion detection without automatic camera animation.
 - Semantic product inspection outside the canvas, available by default and after WebGL or scene failure.
+- PostgreSQL/Prisma catalog with database-owned prices, stock, categories, and stable scene placement IDs.
+- Server-rendered search, category, stock, price, sort, and pagination controls that work without JavaScript.
+- Validated `GET /api/products` responses with bounded 24-item pages and controlled error responses.
 - Locked dependencies, pull-request CI, component tests, type checking, linting, and a production-build gate.
 
-The products and prices in this milestone are preview data owned by the client bundle. PostgreSQL, Prisma, the server-owned catalog, search/filtering, cart, inventory-aware simulated checkout, authentication, and administration follow in milestones 2–5.
+Cart, inventory-aware simulated checkout, authentication, and administration follow in milestones 3–5.
 
 ## Run locally
 
-Requirements: Node.js 24.15 or newer and npm.
+Requirements: Node.js 24.15 or newer, npm, and PostgreSQL 16 or newer.
 
 ```bash
 npm ci
+npm run db:migrate
+npm run db:seed
 npm run dev
 ```
 
-Open `http://localhost:3000`. The conventional catalog is the initial experience. If WebGL is available, choose **Explore in 3D**.
+Copy `.env.example` to `.env` and replace its local connection string before running the database commands. Open `http://localhost:3000`. The conventional catalog is the initial experience. If WebGL is available, choose **Explore in 3D**.
+
+Database integration tests never use `DATABASE_URL`. Set `TEST_DATABASE_URL` to a dedicated, disposable PostgreSQL database after applying the migration and seed there; the CI workflow provisions this isolated database automatically. Never point `TEST_DATABASE_URL` at a development, staging, or production database.
 
 ## Quality gates
 
@@ -33,14 +40,16 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run prisma:validate
 ```
 
-The exact verified dependency set is recorded in `package.json` and `package-lock.json`: Next.js 16.5.3, React 19.3.1, Three.js 0.187.0, React Three Fiber 9.8.2, Drei 10.7.9, TypeScript 6.0.3, ESLint 9.39.5, and Vitest 5.1.2.
+The exact verified dependency set is recorded in `package.json` and `package-lock.json`: Next.js 16.5.3, React 19.3.1, Three.js 0.187.0, React Three Fiber 9.8.2, Drei 10.7.9, Prisma/PG adapter 7.10.1, PostgreSQL driver 8.23.1, Zod 4.6.7, TypeScript 6.0.3, ESLint 9.39.5, and Vitest 5.1.2.
 
 ## Project records
 
 - [Product and architecture design](docs/superpowers/specs/2026-12-16-immersive-3d-shop-design.md)
 - [Milestone 1 implementation plan](docs/superpowers/plans/2026-12-17-milestone-1-foundation.md)
+- [Milestone 2 implementation plan](docs/superpowers/plans/2026-12-18-milestone-2-catalog.md)
 - [Evidence-based roadmap](docs/ROADMAP.md)
 - [Asset attribution ledger](docs/ASSET_ATTRIBUTION.md)
 

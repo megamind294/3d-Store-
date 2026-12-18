@@ -5,4 +5,5 @@ coverage/
 .env*
 !.env.example
 .superpowers/
+generated/prisma/
 npm-debug.log*
