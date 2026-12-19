@@ -70,6 +70,6 @@
 
 - [x] Run clean install, Prisma validate/generate, lint, typecheck, tests, build, and diff check.
 - [x] Review the whole branch and fix Critical/Important findings.
-- [ ] Publish the reviewed branch, open a stacked PR, and inspect PostgreSQL-backed GitHub Actions.
+- [x] Publish the reviewed branch, open a stacked PR, and inspect PostgreSQL-backed GitHub Actions.
 - [x] Keep Milestone 3 `In progress`; checkout transaction, idempotency, receipt token, and stock decrement remain.
-- [ ] Commit with `docs: record cart foundation evidence`.
+- [x] Commit with `docs: record cart foundation evidence`.

@@ -68,3 +68,5 @@ Milestone 3 is in progress. The current slice adds bounded local cart persistenc
 - Added an accessible cart drawer with keyboard close/focus restoration, server-refreshed prices, an accurate item count, and explicit “Simulated checkout — no payment is taken” copy.
 - Clean local verification passes: Prisma schema validation/client generation, lint, typecheck, 60 tests; five PostgreSQL integration tests are intentionally skipped until isolated CI, and the optimized production build succeeds.
 - Scope remains honest: this slice does not create orders, decrement stock, issue receipt tokens, or implement idempotent checkout. Milestone 3 stays `In progress`.
+- Published commit `3aca303ad06975031f84f55228c26239b83cf66d` on `feat/milestone-3-cart` and opened stacked pull request #3 against the Milestone 2 branch.
+- GitHub Actions `Quality gates` run 50518571863 completed successfully, including PostgreSQL migration/seed, all five database integration tests, lint, typecheck, the complete test suite, and production build. The cart-foundation slice is verified.
