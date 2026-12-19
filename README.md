@@ -14,9 +14,11 @@ A portfolio storefront for **NOVA**, a contemporary technology shop. It combines
 - PostgreSQL/Prisma catalog with database-owned prices, stock, categories, and stable scene placement IDs.
 - Server-rendered search, category, stock, price, sort, and pagination controls that work without JavaScript.
 - Validated `GET /api/products` responses with bounded 24-item pages and controlled error responses.
+- Versioned browser cart persistence that stores only product IDs and quantities, with bounded add/update/remove controls.
+- Authoritative `POST /api/cart/quote` repricing from PostgreSQL, item-level availability conflicts, and an accessible cart drawer.
 - Locked dependencies, pull-request CI, component tests, type checking, linting, and a production-build gate.
 
-Cart, inventory-aware simulated checkout, authentication, and administration follow in milestones 3–5.
+Simulated order creation, transactional stock decrement, authentication, and administration remain in milestones 3–5. No checkout or payment processing is implemented yet.
 
 ## Run locally
 
@@ -50,6 +52,7 @@ The exact verified dependency set is recorded in `package.json` and `package-loc
 - [Product and architecture design](docs/superpowers/specs/2026-12-16-immersive-3d-shop-design.md)
 - [Milestone 1 implementation plan](docs/superpowers/plans/2026-12-17-milestone-1-foundation.md)
 - [Milestone 2 implementation plan](docs/superpowers/plans/2026-12-18-milestone-2-catalog.md)
+- [Milestone 3 cart-foundation plan](docs/superpowers/plans/2026-12-19-milestone-3-cart-foundation.md)
 - [Evidence-based roadmap](docs/ROADMAP.md)
 - [Asset attribution ledger](docs/ASSET_ATTRIBUTION.md)
 

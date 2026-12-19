@@ -9,7 +9,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 | 0. Product design and architecture | Complete | Approved design, staged roadmap, asset ledger, repository conventions recorded. |
 | 1. Runnable foundation and first 3D scene | Complete | Clean install/build; CI; responsive shell; navigable procedural showroom; WebGL and reduced-motion fallback. |
 | 2. Persisted catalog/API and product inspection | Complete | PostgreSQL/Prisma migration and seed; validated catalog services; search/filter; shared product inspection; scene markers use persisted product IDs. |
-| 3. Cart and inventory-aware simulated checkout | Planned | Persistent cart; server repricing; idempotent guest checkout; transactional stock decrement; conflict/concurrency tests; secure receipt token; explicit no-payment messaging. |
+| 3. Cart and inventory-aware simulated checkout | In progress | Persistent cart; server repricing; idempotent guest checkout; transactional stock decrement; conflict/concurrency tests; secure receipt token; explicit no-payment messaging. |
 | 4. Customer/admin authentication and authorization | Planned | Email/password registration/login/logout; secure revocable sessions; account-owned history; server-verified admin role; shared-persistence rate limits; safe admin bootstrap; authorization tests. |
 | 5. Product, inventory, and order administration | Planned | Repository-managed media; validated product lifecycle; append-only inventory/admin audit; protected order workflow; transactional cancellation restock; focused integration/E2E tests. |
 | 6. Polish, accessibility, performance, and delivery | Planned | WCAG 2.2 AA verification; mobile/touch/keyboard/reduced-motion and runtime WebGL-failure fallback; asset audit; measured budgets; deployment/runbook docs; full clean verification. |
@@ -25,7 +25,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 
 ## Current milestone review
 
-Milestone 2 is complete. Milestone 3 will add the persistent cart and inventory-aware simulated checkout; it has not started in this run.
+Milestone 3 is in progress. The current slice adds bounded local cart persistence and authoritative server repricing; order creation, idempotency, secure guest receipts, and transactional stock decrement remain.
 
 ## Progress log
 
@@ -59,3 +59,14 @@ Milestone 2 is complete. Milestone 3 will add the persistent cart and inventory-
 - Local verification passes with 34 unit/component tests; four PostgreSQL integration tests are intentionally skipped because this host has neither PostgreSQL nor Docker. The integration suite requires a dedicated `TEST_DATABASE_URL`; GitHub Actions provisions PostgreSQL 16, seeds twice to prove idempotency, and runs those tests before milestone completion.
 - Published commit `dccc049381ffdec8bb2a39244ff0c7e47e06c2c5` on `feat/milestone-2-catalog` and opened stacked pull request #2 against the still-open Milestone 1 branch.
 - GitHub Actions `Quality gates` run 50353758981 completed successfully, including PostgreSQL migration, two consecutive seeds, all four database integration tests, lint, typecheck, the complete test suite, and production build. Milestone 2 exit evidence is satisfied.
+
+### 2026-12-19 — Milestone 3 cart foundation ready for remote verification
+
+- Added a strict cart domain that accepts at most 50 unique product IDs, bounds each quantity to 1–20, rejects client price fields, and validates before database construction.
+- Added PostgreSQL-backed authoritative cart quotes with PLN integer-grosz totals and structured unavailable, out-of-stock, and insufficient-stock conflicts without exposing exact inventory.
+- Added versioned local persistence containing IDs and quantities only, plus add/update/remove/clear controls and recovery from corrupt data, storage failures, invalid quantities, quote failures, and malformed responses.
+- Added an accessible cart drawer with keyboard close/focus restoration, server-refreshed prices, an accurate item count, and explicit “Simulated checkout — no payment is taken” copy.
+- Clean local verification passes: Prisma schema validation/client generation, lint, typecheck, 60 tests; five PostgreSQL integration tests are intentionally skipped until isolated CI, and the optimized production build succeeds.
+- Scope remains honest: this slice does not create orders, decrement stock, issue receipt tokens, or implement idempotent checkout. Milestone 3 stays `In progress`.
+- Published commit `3aca303ad06975031f84f55228c26239b83cf66d` on `feat/milestone-3-cart` and opened stacked pull request #3 against the Milestone 2 branch.
+- GitHub Actions `Quality gates` run 50518571863 completed successfully, including PostgreSQL migration/seed, all five database integration tests, lint, typecheck, the complete test suite, and production build. The cart-foundation slice is verified.

@@ -1,6 +1,7 @@
 'use client';
 
 import {useState, type CSSProperties} from 'react';
+import {useOptionalCart} from '../cart/CartProvider';
 import {formatPrice} from '../../lib/catalog/format';
 import type {CatalogProduct} from '../../lib/catalog/types';
 
@@ -12,6 +13,7 @@ type ProductFallbackProps = {
 };
 
 export function ProductFallback({products, selectedId, onSelect, compact = false}: ProductFallbackProps) {
+  const cart = useOptionalCart();
   const [internalId, setInternalId] = useState(products[0]?.id ?? '');
   const activeId = selectedId ?? internalId;
   const selected = products.find((product) => product.id === activeId) ?? products[0];
@@ -47,6 +49,12 @@ export function ProductFallback({products, selectedId, onSelect, compact = false
         <p>{selected.description}</p>
         <strong>{formatPrice(selected.priceGrosz)}</strong>
         <span>{selected.inStock ? 'In stock' : 'Currently out of stock'}</span>
+        {cart && <button
+          className="add-cart-button"
+          type="button"
+          disabled={!selected.inStock}
+          onClick={() => cart.addItem(selected.id)}
+        >Add {selected.name} to cart</button>}
       </aside>
     </div>
   );

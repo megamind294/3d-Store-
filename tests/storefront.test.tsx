@@ -10,6 +10,6 @@ describe('storefront foundation', () => {
     expect(screen.getByRole('heading', {name: 'Step into the future of shopping'})).toBeInTheDocument();
     expect(screen.getByText('Portfolio demo — no payment is taken.')).toBeInTheDocument();
     expect(screen.getByRole('button', {name: 'Browse products'})).toBeInTheDocument();
-    expect(screen.queryByRole('button', {name: /open cart/i})).not.toBeInTheDocument();
+    expect(screen.getByRole('button', {name: 'Open cart, 0 items'})).toBeInTheDocument();
   });
 });
