@@ -2,6 +2,8 @@ import Link from 'next/link';
 import type {CatalogPage, CatalogQuery} from '../../lib/catalog/types';
 import {CatalogFilters} from './CatalogFilters';
 import {StorefrontExperience} from './StorefrontExperience';
+import {CartProvider} from '../cart/CartProvider';
+import {CartStatus} from '../cart/CartStatus';
 
 type StorefrontPageProps = {page: CatalogPage; query: CatalogQuery; errorMessage?: string};
 
@@ -19,11 +21,11 @@ function pageHref(query: CatalogQuery, page: number) {
 
 export function StorefrontPage({page, query, errorMessage}: StorefrontPageProps) {
   return (
-    <main>
+    <CartProvider><main>
       <header className="site-header">
         <a className="brand" href="#top" aria-label="NOVA home"><span className="brand-mark" aria-hidden="true">N</span>NOVA</a>
         <p className="demo-label">Portfolio demo — no payment is taken.</p>
-        <p className="cart-status" aria-label="Cart arrives in milestone 3">Cart <span>0</span></p>
+        <CartStatus/>
       </header>
 
       <section className="hero" id="top">
@@ -67,6 +69,6 @@ export function StorefrontPage({page, query, errorMessage}: StorefrontPageProps)
                 </nav>}
               </>}
       </section>
-    </main>
+    </main></CartProvider>
   );
 }
