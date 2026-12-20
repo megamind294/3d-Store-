@@ -13,6 +13,13 @@ enum ProductStatus {
   ARCHIVED
 }
 
+enum OrderStatus {
+  PLACED
+  PROCESSING
+  COMPLETED
+  CANCELLED
+}
+
 model Category {
   id       String    @id
   slug     String    @unique
@@ -38,8 +45,53 @@ model Product {
   category    Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
+  orderItems  OrderItem[]
 
   @@index([categoryId, status])
   @@index([status, featured])
   @@index([priceGrosz])
+}
+
+model Order {
+  id                String               @id
+  idempotencyKey    String               @unique
+  receiptTokenHash  String               @unique
+  status            OrderStatus          @default(PLACED)
+  currency          String               @default("PLN")
+  subtotalGrosz     Int
+  totalGrosz        Int
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  items             OrderItem[]
+  statusHistory     OrderStatusHistory[]
+
+  @@index([createdAt])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id                String    @id
+  orderId           String
+  productId         String
+  productName       String
+  unitPriceGrosz    Int
+  quantity          Int
+  lineTotalGrosz    Int
+  order             Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product           Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderStatusHistory {
+  id                String       @id
+  orderId           String
+  previousStatus    OrderStatus?
+  newStatus         OrderStatus
+  actor             String
+  createdAt         DateTime     @default(now())
+  order             Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
 }

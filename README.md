@@ -16,9 +16,10 @@ A portfolio storefront for **NOVA**, a contemporary technology shop. It combines
 - Validated `GET /api/products` responses with bounded 24-item pages and controlled error responses.
 - Versioned browser cart persistence that stores only product IDs and quantities, with bounded add/update/remove controls.
 - Authoritative `POST /api/cart/quote` repricing from PostgreSQL, item-level availability conflicts, and an accessible cart drawer.
+- Transactional `POST /api/checkout` order creation with server-owned totals, atomic stock decrement, idempotent retries, immutable product snapshots, and hashed guest receipt tokens.
 - Locked dependencies, pull-request CI, component tests, type checking, linting, and a production-build gate.
 
-Simulated order creation, transactional stock decrement, authentication, and administration remain in milestones 3–5. No checkout or payment processing is implemented yet.
+The checkout API is simulated and never processes a payment. Checkout/receipt UI, shared-persistence mutation rate limiting, authentication, and administration remain in milestones 3–5.
 
 ## Run locally
 
@@ -31,7 +32,7 @@ npm run db:seed
 npm run dev
 ```
 
-Copy `.env.example` to `.env` and replace its local connection string before running the database commands. Open `http://localhost:3000`. The conventional catalog is the initial experience. If WebGL is available, choose **Explore in 3D**.
+Copy `.env.example` to `.env` and replace its local connection string before running the database commands. Add a private `RECEIPT_TOKEN_SECRET` containing at least 32 random characters; keep it stable so idempotent receipt tokens remain valid, and never commit it. Open `http://localhost:3000`. The conventional catalog is the initial experience. If WebGL is available, choose **Explore in 3D**.
 
 Database integration tests never use `DATABASE_URL`. Set `TEST_DATABASE_URL` to a dedicated, disposable PostgreSQL database after applying the migration and seed there; the CI workflow provisions this isolated database automatically. Never point `TEST_DATABASE_URL` at a development, staging, or production database.
 
@@ -53,6 +54,7 @@ The exact verified dependency set is recorded in `package.json` and `package-loc
 - [Milestone 1 implementation plan](docs/superpowers/plans/2026-12-17-milestone-1-foundation.md)
 - [Milestone 2 implementation plan](docs/superpowers/plans/2026-12-18-milestone-2-catalog.md)
 - [Milestone 3 cart-foundation plan](docs/superpowers/plans/2026-12-19-milestone-3-cart-foundation.md)
+- [Milestone 3 transactional-checkout plan](docs/superpowers/plans/2026-12-20-milestone-3-checkout-backend.md)
 - [Evidence-based roadmap](docs/ROADMAP.md)
 - [Asset attribution ledger](docs/ASSET_ATTRIBUTION.md)
 
