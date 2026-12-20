@@ -77,4 +77,6 @@ Milestone 3 is in progress. The verified cart foundation provides bounded local 
 - Added a strict guest checkout boundary accepting only a UUID idempotency key, product IDs, and bounded quantities; cross-site mutations and client-owned price/total fields are rejected before database work.
 - Added serializable order creation with conditional stock decrements, bounded serialization retries, unique idempotency, deterministic high-entropy receipt tokens, and SHA-256-only token persistence.
 - Added focused unit/API tests plus isolated PostgreSQL tests for server-owned totals, stock decrement, idempotent replay, all-or-nothing rollback, receipt hashing, and concurrent final-unit contention.
+- Published commit `87a2e610c97d5b1fce85aaba0a4e3749062d641f` on `feat/milestone-3-checkout` and opened stacked pull request #4 against the verified cart branch.
+- GitHub Actions `Quality gates` run 50656885612 completed successfully, including PostgreSQL migration/seed, all nine database integration tests (four checkout and five cart/catalog), lint, typecheck, 85 tests overall, and production build.
 - Milestone 3 remains `In progress`: checkout/receipt UI, browser receipt-token persistence, and shared-persistence mutation rate limiting remain.
