@@ -25,7 +25,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 
 ## Current milestone review
 
-Milestone 3 is in progress. The current slice adds bounded local cart persistence and authoritative server repricing; order creation, idempotency, secure guest receipts, and transactional stock decrement remain.
+Milestone 3 is in progress. The verified cart foundation provides bounded local persistence and authoritative server repricing. The current slice implements the transactional, idempotent guest order boundary; checkout/receipt UI and shared-persistence mutation rate limiting remain separate acceptance work.
 
 ## Progress log
 
@@ -70,3 +70,13 @@ Milestone 3 is in progress. The current slice adds bounded local cart persistenc
 - Scope remains honest: this slice does not create orders, decrement stock, issue receipt tokens, or implement idempotent checkout. Milestone 3 stays `In progress`.
 - Published commit `3aca303ad06975031f84f55228c26239b83cf66d` on `feat/milestone-3-cart` and opened stacked pull request #3 against the Milestone 2 branch.
 - GitHub Actions `Quality gates` run 50518571863 completed successfully, including PostgreSQL migration/seed, all five database integration tests, lint, typecheck, the complete test suite, and production build. The cart-foundation slice is verified.
+
+### 2026-12-20 — Milestone 3 transactional checkout implementation
+
+- Added PostgreSQL order, immutable line-item snapshot, and append-only status-history persistence with database constraints for PLN money and quantities.
+- Added a strict guest checkout boundary accepting only a UUID idempotency key, product IDs, and bounded quantities; cross-site mutations and client-owned price/total fields are rejected before database work.
+- Added serializable order creation with conditional stock decrements, bounded serialization retries, unique idempotency, deterministic high-entropy receipt tokens, and SHA-256-only token persistence.
+- Added focused unit/API tests plus isolated PostgreSQL tests for server-owned totals, stock decrement, idempotent replay, all-or-nothing rollback, receipt hashing, and concurrent final-unit contention.
+- Published commit `87a2e610c97d5b1fce85aaba0a4e3749062d641f` on `feat/milestone-3-checkout` and opened stacked pull request #4 against the verified cart branch.
+- GitHub Actions `Quality gates` run 50656885612 completed successfully, including PostgreSQL migration/seed, all nine database integration tests (four checkout and five cart/catalog), lint, typecheck, 85 tests overall, and production build.
+- Milestone 3 remains `In progress`: checkout/receipt UI, browser receipt-token persistence, and shared-persistence mutation rate limiting remain.
