@@ -17,9 +17,10 @@ A portfolio storefront for **NOVA**, a contemporary technology shop. It combines
 - Versioned browser cart persistence that stores only product IDs and quantities, with bounded add/update/remove controls.
 - Authoritative `POST /api/cart/quote` repricing from PostgreSQL, item-level availability conflicts, and an accessible cart drawer.
 - Transactional `POST /api/checkout` order creation with server-owned totals, atomic stock decrement, idempotent retries, immutable product snapshots, and hashed guest receipt tokens.
+- Accessible simulated-checkout review and receipt states with retry-safe browser idempotency, cart preservation on failures, and a bounded device-local receipt-token ledger.
 - Locked dependencies, pull-request CI, component tests, type checking, linting, and a production-build gate.
 
-The checkout API is simulated and never processes a payment. Checkout/receipt UI, shared-persistence mutation rate limiting, authentication, and administration remain in milestones 3–5.
+The checkout flow is simulated and never processes a payment. Guest receipt recovery and shared-persistence mutation rate limiting remain in Milestone 3; authentication and administration remain in Milestones 4–5.
 
 ## Run locally
 
@@ -55,6 +56,7 @@ The exact verified dependency set is recorded in `package.json` and `package-loc
 - [Milestone 2 implementation plan](docs/superpowers/plans/2026-12-18-milestone-2-catalog.md)
 - [Milestone 3 cart-foundation plan](docs/superpowers/plans/2026-12-19-milestone-3-cart-foundation.md)
 - [Milestone 3 transactional-checkout plan](docs/superpowers/plans/2026-12-20-milestone-3-checkout-backend.md)
+- [Milestone 3 checkout-experience plan](docs/superpowers/plans/2026-12-21-milestone-3-checkout-ui.md)
 - [Evidence-based roadmap](docs/ROADMAP.md)
 - [Asset attribution ledger](docs/ASSET_ATTRIBUTION.md)
 

@@ -25,7 +25,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 
 ## Current milestone review
 
-Milestone 3 is in progress. The verified cart foundation provides bounded local persistence and authoritative server repricing. The current slice implements the transactional, idempotent guest order boundary; checkout/receipt UI and shared-persistence mutation rate limiting remain separate acceptance work.
+Milestone 3 is in progress. The verified cart foundation and transactional guest order boundary are complete. The current slice connects them through an accessible simulated-checkout and browser-held receipt experience; token-backed guest receipt recovery and shared-persistence mutation rate limiting remain separate acceptance work.
 
 ## Progress log
 
@@ -80,3 +80,12 @@ Milestone 3 is in progress. The verified cart foundation provides bounded local 
 - Published commit `87a2e610c97d5b1fce85aaba0a4e3749062d641f` on `feat/milestone-3-checkout` and opened stacked pull request #4 against the verified cart branch.
 - GitHub Actions `Quality gates` run 50656885612 completed successfully, including PostgreSQL migration/seed, all nine database integration tests (four checkout and five cart/catalog), lint, typecheck, 85 tests overall, and production build.
 - Milestone 3 remains `In progress`: checkout/receipt UI, browser receipt-token persistence, and shared-persistence mutation rate limiting remain.
+
+### 2026-12-21 — Milestone 3 simulated checkout experience
+
+- Enabled checkout only from a fresh, conflict-free authoritative quote and added review, submission, conflict, uncertain-failure retry, and receipt states inside the accessible cart dialog.
+- Persisted a UUID idempotency key before submission and reused it for the same cart after uncertain failures, preventing a customer retry from creating a second order.
+- Added strict checkout-response parsing with line/total equation checks; the cart clears only after a validated successful response.
+- Added a bounded browser-only receipt-token ledger, recent receipt references, explicit no-payment language, responsive receipt styling, and focus movement for review/receipt transitions.
+- Added focused storage and component coverage for corruption/quota handling, cart-change key rotation, successful persistence, inventory conflict preservation, same-key retry, and malformed-success containment.
+- Milestone 3 remains `In progress`: token-backed guest receipt recovery and shared-persistence mutation rate limiting remain.
