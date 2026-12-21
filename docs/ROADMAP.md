@@ -88,4 +88,6 @@ Milestone 3 is in progress. The verified cart foundation and transactional guest
 - Added strict checkout-response parsing with line/total equation checks; the cart clears only after a validated successful response.
 - Added a bounded browser-only receipt-token ledger, recent receipt references, explicit no-payment language, responsive receipt styling, and focus movement for review/receipt transitions.
 - Added focused storage and component coverage for corruption/quota handling, cart-change key rotation, successful persistence, inventory conflict preservation, same-key retry, and malformed-success containment.
+- Published commit `4f8fc01681f9a5b9c6e2625f6ed86edd5d15cf46` on `feat/milestone-3-checkout-ui` and opened stacked pull request #5 against the verified checkout-backend branch.
+- GitHub Actions `Quality gates` run 50859220522 completed successfully, including PostgreSQL migration/seed, all 101 tests, lint, typecheck, and production build.
 - Milestone 3 remains `In progress`: token-backed guest receipt recovery and shared-persistence mutation rate limiting remain.
