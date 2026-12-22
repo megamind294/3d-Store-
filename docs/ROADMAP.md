@@ -9,7 +9,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 | 0. Product design and architecture | Complete | Approved design, staged roadmap, asset ledger, repository conventions recorded. |
 | 1. Runnable foundation and first 3D scene | Complete | Clean install/build; CI; responsive shell; navigable procedural showroom; WebGL and reduced-motion fallback. |
 | 2. Persisted catalog/API and product inspection | Complete | PostgreSQL/Prisma migration and seed; validated catalog services; search/filter; shared product inspection; scene markers use persisted product IDs. |
-| 3. Cart and inventory-aware simulated checkout | In progress | Persistent cart; server repricing; idempotent guest checkout; transactional stock decrement; conflict/concurrency tests; secure receipt token; explicit no-payment messaging. |
+| 3. Cart and inventory-aware simulated checkout | Complete | Persistent cart; server repricing; idempotent guest checkout; transactional stock decrement; conflict/concurrency tests; secure receipt recovery; shared rate limits; explicit no-payment messaging. |
 | 4. Customer/admin authentication and authorization | Planned | Email/password registration/login/logout; secure revocable sessions; account-owned history; server-verified admin role; shared-persistence rate limits; safe admin bootstrap; authorization tests. |
 | 5. Product, inventory, and order administration | Planned | Repository-managed media; validated product lifecycle; append-only inventory/admin audit; protected order workflow; transactional cancellation restock; focused integration/E2E tests. |
 | 6. Polish, accessibility, performance, and delivery | Planned | WCAG 2.2 AA verification; mobile/touch/keyboard/reduced-motion and runtime WebGL-failure fallback; asset audit; measured budgets; deployment/runbook docs; full clean verification. |
@@ -25,7 +25,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 
 ## Current milestone review
 
-Milestone 3 is in progress. The verified cart foundation and transactional guest order boundary are complete. The current slice connects them through an accessible simulated-checkout and browser-held receipt experience; token-backed guest receipt recovery and shared-persistence mutation rate limiting remain separate acceptance work.
+Milestone 3 is complete. The cart, transactional no-payment checkout, browser receipt experience, token-backed recovery, and PostgreSQL-shared rate limits are verified. Milestone 4 customer/admin authentication and authorization is next.
 
 ## Progress log
 
@@ -91,3 +91,14 @@ Milestone 3 is in progress. The verified cart foundation and transactional guest
 - Published commit `4f8fc01681f9a5b9c6e2625f6ed86edd5d15cf46` on `feat/milestone-3-checkout-ui` and opened stacked pull request #5 against the verified checkout-backend branch.
 - GitHub Actions `Quality gates` run 50859220522 completed successfully, including PostgreSQL migration/seed, all 101 tests, lint, typecheck, and production build.
 - Milestone 3 remains `In progress`: token-backed guest receipt recovery and shared-persistence mutation rate limiting remain.
+
+### 2026-12-22 — Milestone 3 receipt recovery and shared limits
+
+- Added a strict same-origin `POST /api/receipts` lookup that accepts the private token only in the request body, hashes it before querying, and returns only the matching immutable order snapshot.
+- Added atomic fixed-window PostgreSQL rate-limit buckets for checkout and receipt lookup, with expired-bucket cleanup and stable `429`/`Retry-After` responses.
+- HMAC-pseudonymized client identifiers before persistence; raw forwarded/real addresses and receipt tokens are never stored in rate-limit records.
+- Connected device-local receipt references to recovery UI with loading, rate-limit, unavailable, strict-response validation, and verified receipt states.
+- Added focused route/domain/component tests and isolated PostgreSQL tests for two-client shared exhaustion, concurrent limit enforcement, window recovery, valid-token lookup, and wrong-token isolation.
+- Published commit `a4823d6154ed652289c9bcdad7ea3cbcb04ae330` on `feat/milestone-3-receipts-rate-limit` and opened stacked pull request #6 against the verified checkout-UI branch.
+- GitHub Actions `Quality gates` run 51123783725 completed successfully, including both migrations, idempotent seed, all 122 tests (12 PostgreSQL integration tests), lint, typecheck, and production build.
+- Milestone 3 advanced to `Complete`; every listed exit criterion now has repository and remote-CI evidence.

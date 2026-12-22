@@ -1,6 +1,7 @@
 import {describe, expect, it, vi} from 'vitest';
 import {createCheckoutHandler} from '../app/api/checkout/route';
 import {CheckoutConflictError, type CheckoutResult} from '../lib/checkout/types';
+import {RateLimitExceededError} from '../lib/security/rate-limit';
 
 const input = {idempotencyKey: '2f43895b-aa17-4ca2-8c9b-950805ffd5aa', items: [{productId: 'prod-arc-one', quantity: 1}]};
 const result: CheckoutResult = {
@@ -24,6 +25,7 @@ describe('POST /api/checkout', () => {
     const run = vi.fn().mockResolvedValue(result);
     const response = await createCheckoutHandler(run)(request(input));
     expect(response.status).toBe(201);
+    expect(response.headers.get('cache-control')).toBe('no-store');
     expect(run).toHaveBeenCalledWith(input);
     await expect(response.json()).resolves.toEqual(result);
   });
@@ -67,5 +69,17 @@ describe('POST /api/checkout', () => {
     const response = await createCheckoutHandler(async () => { throw new Error('database secret'); })(request(input));
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toEqual({error: 'Checkout temporarily unavailable.'});
+  });
+
+  it('runs a shared limit after validation and returns Retry-After on exhaustion', async () => {
+    const run = vi.fn().mockResolvedValue(result);
+    const limited = await createCheckoutHandler(run, async () => { throw new RateLimitExceededError(31); })(request(input));
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get('retry-after')).toBe('31');
+    expect(run).not.toHaveBeenCalled();
+
+    const limit = vi.fn();
+    await createCheckoutHandler(run, limit)(request({...input, unexpected: true}));
+    expect(limit).not.toHaveBeenCalled();
   });
 });

@@ -119,4 +119,27 @@ describe('simulated checkout experience', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('could not confirm');
     expect(screen.getByRole('button', {name: 'Open cart, 1 item'})).toBeInTheDocument();
   });
+
+  it('recovers a saved receipt by POST body without exposing its token in the URL', async () => {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({version: 1, items: []}));
+    localStorage.setItem(CHECKOUT_STORAGE_KEY, JSON.stringify({
+      version: 1, pending: null,
+      receipts: [{orderId: 'order-verified-1', receiptToken: 'private-receipt-token', createdAt: checkoutResult.order.createdAt, totalGrosz: 89900}],
+    }));
+    const fetchMock = vi.fn(async (...args: Parameters<typeof fetch>) => {
+      void args;
+      return new Response(JSON.stringify({order: checkoutResult.order}), {status: 200});
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<CartProvider><CartStatus/></CartProvider>);
+
+    await user.click(await screen.findByRole('button', {name: 'Open cart, 0 items'}));
+    await user.click(screen.getByRole('button', {name: 'View receipt order-verified-1'}));
+    expect(await screen.findByRole('heading', {name: 'Recovered simulated receipt'})).toBeInTheDocument();
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/receipts');
+    expect(String(url)).not.toContain('private-receipt-token');
+    expect(JSON.parse((init as RequestInit).body as string)).toEqual({receiptToken: 'private-receipt-token'});
+  });
 });

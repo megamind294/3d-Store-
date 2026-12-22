@@ -7,6 +7,8 @@ import type {CartQuote} from '../../lib/cart/types';
 import {parseCheckoutResult} from '../../lib/checkout/query';
 import {getOrCreatePendingCheckout, readCheckoutState, saveGuestReceipt, type GuestReceipt} from '../../lib/checkout/storage';
 import type {CheckoutResult} from '../../lib/checkout/types';
+import {parseGuestReceiptResponse} from '../../lib/receipts/query';
+import type {GuestReceiptOrder} from '../../lib/receipts/types';
 import {useCart} from './CartProvider';
 
 const emptyQuote: CartQuote = {currency: 'PLN', items: [], subtotalGrosz: 0, conflicts: []};
@@ -26,6 +28,9 @@ export function CartStatus() {
   const [checkoutError, setCheckoutError] = useState('');
   const [receiptWarning, setReceiptWarning] = useState('');
   const [recentReceipts, setRecentReceipts] = useState<GuestReceipt[]>([]);
+  const [recoveredReceipt, setRecoveredReceipt] = useState<GuestReceiptOrder | null>(null);
+  const [recoveringReceiptId, setRecoveringReceiptId] = useState('');
+  const [recoveryError, setRecoveryError] = useState('');
   const [quoteRefresh, setQuoteRefresh] = useState(0);
   const [quoteState, setQuoteState] = useState<{key: string; quote: CartQuote} | null>(null);
   const [errorState, setErrorState] = useState<{key: string; message: string} | null>(null);
@@ -36,9 +41,9 @@ export function CartStatus() {
 
   useEffect(() => {
     if (!open) return;
-    if (reviewing || checkoutResult) viewHeadingRef.current?.focus();
+    if (reviewing || checkoutResult || recoveredReceipt) viewHeadingRef.current?.focus();
     else closeRef.current?.focus();
-  }, [open, reviewing, checkoutResult]);
+  }, [open, reviewing, checkoutResult, recoveredReceipt]);
 
   useEffect(() => {
     if (!open || items.length === 0 || checkoutResult) return;
@@ -74,6 +79,8 @@ export function CartStatus() {
     setReviewing(false);
     setCheckoutError('');
     setCheckoutResult(null);
+    setRecoveredReceipt(null);
+    setRecoveryError('');
     setReceiptWarning('');
     window.setTimeout(() => triggerRef.current?.focus(), 0);
   }
@@ -115,6 +122,29 @@ export function CartStatus() {
     }
   }
 
+  async function recoverReceipt(receipt: GuestReceipt) {
+    setRecoveringReceiptId(receipt.orderId);
+    setRecoveryError('');
+    try {
+      const response = await fetch('/api/receipts', {
+        method: 'POST', headers: {'content-type': 'application/json'},
+        body: JSON.stringify({receiptToken: receipt.receiptToken}),
+      });
+      if (response.status === 429) {
+        setRecoveryError('Too many receipt attempts. Wait before trying again.');
+        return;
+      }
+      if (!response.ok) throw new Error('Receipt request failed.');
+      setRecoveredReceipt(parseGuestReceiptResponse(await response.json()).order);
+    } catch {
+      setRecoveryError('This receipt could not be recovered. The saved reference remains on this device.');
+    } finally {
+      setRecoveringReceiptId('');
+    }
+  }
+
+  const displayedReceipt = checkoutResult?.order ?? recoveredReceipt;
+
   return <>
     <button ref={triggerRef} className="cart-status" type="button" aria-label={`Open cart, ${countLabel}`} onClick={openCart}>
       Cart <span>{itemCount}</span>
@@ -125,30 +155,30 @@ export function CartStatus() {
       }}>
         <header>
           <div>
-            <p className="eyebrow">{checkoutResult ? 'RECEIPT' : reviewing ? 'FINAL REVIEW' : 'YOUR CART'}</p>
-            <h2 ref={viewHeadingRef} tabIndex={-1}>{checkoutResult ? 'Simulated order placed' : reviewing ? 'Review simulated order' : 'Shopping cart'}</h2>
+            <p className="eyebrow">{displayedReceipt ? 'RECEIPT' : reviewing ? 'FINAL REVIEW' : 'YOUR CART'}</p>
+            <h2 ref={viewHeadingRef} tabIndex={-1}>{displayedReceipt ? (checkoutResult ? 'Simulated order placed' : 'Recovered simulated receipt') : reviewing ? 'Review simulated order' : 'Shopping cart'}</h2>
           </div>
           <button ref={closeRef} type="button" aria-label="Close cart" onClick={closeCart}>Close</button>
         </header>
 
-        {checkoutResult ? <section className="checkout-receipt" aria-label="Simulated order receipt">
+        {displayedReceipt ? <section className="checkout-receipt" aria-label="Simulated order receipt">
           <p className="receipt-success">This was a demonstration. You were not charged.</p>
           <dl>
-            <div><dt>Order reference</dt><dd>{checkoutResult.order.id}</dd></div>
-            <div><dt>Status</dt><dd>{checkoutResult.order.status}</dd></div>
-            <div><dt>Created</dt><dd>{new Date(checkoutResult.order.createdAt).toLocaleString()}</dd></div>
+            <div><dt>Order reference</dt><dd>{displayedReceipt.id}</dd></div>
+            <div><dt>Status</dt><dd>{displayedReceipt.status}</dd></div>
+            <div><dt>Created</dt><dd>{new Date(displayedReceipt.createdAt).toLocaleString()}</dd></div>
           </dl>
           <div className="receipt-lines">
-            {checkoutResult.order.items.map((item) => <p key={item.productId}>
+            {displayedReceipt.items.map((item) => <p key={item.productId}>
               <span>{item.quantity} × {item.productName}</span><strong>{formatPrice(item.lineTotalGrosz)}</strong>
             </p>)}
           </div>
-          <p className="receipt-total"><span>Simulated total</span><strong>{formatPrice(checkoutResult.order.totalGrosz)}</strong></p>
+          <p className="receipt-total"><span>Simulated total</span><strong>{formatPrice(displayedReceipt.totalGrosz)}</strong></p>
           <p className="receipt-storage-note">The private receipt token is stored only in this browser, not shown in the URL.</p>
           {receiptWarning && <div role="alert" className="receipt-token-fallback">
             <p>{receiptWarning}</p>
             <label>Private receipt recovery token
-              <textarea readOnly value={checkoutResult.receiptToken}/>
+              <textarea readOnly value={checkoutResult?.receiptToken ?? ''}/>
             </label>
           </div>}
         </section> : reviewing ? <>
@@ -177,7 +207,11 @@ export function CartStatus() {
               <h3>Receipts saved on this device</h3>
               {recentReceipts.map((receipt) => <p key={receipt.orderId}>
                 <span>{receipt.orderId}</span><strong>{formatPrice(receipt.totalGrosz)}</strong>
+                <button type="button" disabled={Boolean(recoveringReceiptId)} onClick={() => recoverReceipt(receipt)}>
+                  {recoveringReceiptId === receipt.orderId ? 'Recovering…' : `View receipt ${receipt.orderId}`}
+                </button>
               </p>)}
+              {recoveryError && <p role="alert">{recoveryError}</p>}
             </section>}
           </>}
           <div className="cart-lines">
