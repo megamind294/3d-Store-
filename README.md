@@ -21,7 +21,7 @@ A portfolio storefront for **NOVA**, a contemporary technology shop. It combines
 - Token-backed guest receipt recovery through same-origin POST requests, plus atomic PostgreSQL-shared checkout and receipt rate limits with HMAC-pseudonymized client identifiers.
 - Locked dependencies, pull-request CI, component tests, type checking, linting, and a production-build gate.
 
-The checkout flow is simulated and never processes a payment. Authentication and administration remain in Milestones 4–5.
+The completed checkout flow is simulated and never processes a payment. Customer/admin authentication and authorization are next in Milestone 4; administration remains Milestone 5.
 
 ## Run locally
 
