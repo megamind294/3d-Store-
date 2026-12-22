@@ -25,7 +25,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 
 ## Current milestone review
 
-Milestone 3 is in progress. The verified cart foundation and transactional guest order boundary are complete. The current slice connects them through an accessible simulated-checkout and browser-held receipt experience; token-backed guest receipt recovery and shared-persistence mutation rate limiting remain separate acceptance work.
+Milestone 3 is in progress. The cart, transactional checkout, and browser receipt experience are verified. The current slice adds token-backed guest receipt recovery and PostgreSQL-shared rate limiting; remote evidence will determine whether Milestone 3 can advance to complete.
 
 ## Progress log
 
@@ -91,3 +91,12 @@ Milestone 3 is in progress. The verified cart foundation and transactional guest
 - Published commit `4f8fc01681f9a5b9c6e2625f6ed86edd5d15cf46` on `feat/milestone-3-checkout-ui` and opened stacked pull request #5 against the verified checkout-backend branch.
 - GitHub Actions `Quality gates` run 50859220522 completed successfully, including PostgreSQL migration/seed, all 101 tests, lint, typecheck, and production build.
 - Milestone 3 remains `In progress`: token-backed guest receipt recovery and shared-persistence mutation rate limiting remain.
+
+### 2026-12-22 — Milestone 3 receipt recovery and shared limits
+
+- Added a strict same-origin `POST /api/receipts` lookup that accepts the private token only in the request body, hashes it before querying, and returns only the matching immutable order snapshot.
+- Added atomic fixed-window PostgreSQL rate-limit buckets for checkout and receipt lookup, with expired-bucket cleanup and stable `429`/`Retry-After` responses.
+- HMAC-pseudonymized client identifiers before persistence; raw forwarded/real addresses and receipt tokens are never stored in rate-limit records.
+- Connected device-local receipt references to recovery UI with loading, rate-limit, unavailable, strict-response validation, and verified receipt states.
+- Added focused route/domain/component tests and isolated PostgreSQL tests for two-client shared exhaustion, concurrent limit enforcement, window recovery, valid-token lookup, and wrong-token isolation.
+- Milestone 3 remains `In progress` pending remote PostgreSQL evidence for this final slice.

@@ -18,9 +18,10 @@ A portfolio storefront for **NOVA**, a contemporary technology shop. It combines
 - Authoritative `POST /api/cart/quote` repricing from PostgreSQL, item-level availability conflicts, and an accessible cart drawer.
 - Transactional `POST /api/checkout` order creation with server-owned totals, atomic stock decrement, idempotent retries, immutable product snapshots, and hashed guest receipt tokens.
 - Accessible simulated-checkout review and receipt states with retry-safe browser idempotency, cart preservation on failures, and a bounded device-local receipt-token ledger.
+- Token-backed guest receipt recovery through same-origin POST requests, plus atomic PostgreSQL-shared checkout and receipt rate limits with HMAC-pseudonymized client identifiers.
 - Locked dependencies, pull-request CI, component tests, type checking, linting, and a production-build gate.
 
-The checkout flow is simulated and never processes a payment. Guest receipt recovery and shared-persistence mutation rate limiting remain in Milestone 3; authentication and administration remain in Milestones 4–5.
+The checkout flow is simulated and never processes a payment. Authentication and administration remain in Milestones 4–5.
 
 ## Run locally
 
@@ -33,7 +34,7 @@ npm run db:seed
 npm run dev
 ```
 
-Copy `.env.example` to `.env` and replace its local connection string before running the database commands. Add a private `RECEIPT_TOKEN_SECRET` containing at least 32 random characters; keep it stable so idempotent receipt tokens remain valid, and never commit it. Open `http://localhost:3000`. The conventional catalog is the initial experience. If WebGL is available, choose **Explore in 3D**.
+Copy `.env.example` to `.env` and replace its local connection string before running the database commands. Add separate private `RECEIPT_TOKEN_SECRET` and `RATE_LIMIT_SECRET` values containing at least 32 random characters; keep them stable and never commit them. Production must run behind a trusted proxy that overwrites `X-Forwarded-For` or `X-Real-IP` before requests reach the application. Open `http://localhost:3000`. The conventional catalog is the initial experience. If WebGL is available, choose **Explore in 3D**.
 
 Database integration tests never use `DATABASE_URL`. Set `TEST_DATABASE_URL` to a dedicated, disposable PostgreSQL database after applying the migration and seed there; the CI workflow provisions this isolated database automatically. Never point `TEST_DATABASE_URL` at a development, staging, or production database.
 
@@ -57,6 +58,7 @@ The exact verified dependency set is recorded in `package.json` and `package-loc
 - [Milestone 3 cart-foundation plan](docs/superpowers/plans/2026-12-19-milestone-3-cart-foundation.md)
 - [Milestone 3 transactional-checkout plan](docs/superpowers/plans/2026-12-20-milestone-3-checkout-backend.md)
 - [Milestone 3 checkout-experience plan](docs/superpowers/plans/2026-12-21-milestone-3-checkout-ui.md)
+- [Milestone 3 receipt/reliability plan](docs/superpowers/plans/2026-12-22-milestone-3-receipts-rate-limit.md)
 - [Evidence-based roadmap](docs/ROADMAP.md)
 - [Asset attribution ledger](docs/ASSET_ATTRIBUTION.md)
 

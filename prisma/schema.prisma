@@ -95,3 +95,14 @@ model OrderStatusHistory {
 
   @@index([orderId, createdAt])
 }
+
+model RateLimitBucket {
+  scope        String
+  identityHash String
+  windowStart DateTime
+  count        Int
+  expiresAt    DateTime
+
+  @@id([scope, identityHash, windowStart])
+  @@index([expiresAt])
+}

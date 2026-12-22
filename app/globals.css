@@ -151,6 +151,7 @@ h1 { max-width: 720px; margin: 0; font-size: clamp(3rem, 6.5vw, 6.4rem); line-he
 .receipt-token-fallback textarea { width: 100%; min-height: 74px; resize: vertical; padding: 9px; color: var(--ink); border: 1px solid var(--line); border-radius: 9px; background: #111526; }
 .recent-receipts { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
 .recent-receipts h3 { margin: 0; }
+.recent-receipts p { flex-wrap: wrap; align-items: center; }
 .recent-receipts span { min-width: 0; overflow-wrap: anywhere; }
 .scene-layout { display: grid; gap: 18px; }
 .scene-shell { overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: #080b16; }
