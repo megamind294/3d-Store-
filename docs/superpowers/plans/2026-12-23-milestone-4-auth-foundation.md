@@ -33,7 +33,7 @@ Establish the server-owned customer identity boundary with local email/password 
 - [x] Add focused unit/API tests for validation, password verification, cookie security, generic failures, CSRF containment, and rate limits.
 - [x] Add isolated PostgreSQL tests for normalized-email uniqueness, hashed credentials/tokens, session lookup, expiry, and revocation across Prisma clients.
 - [x] Run Prisma validation/generation, lint, typecheck, tests, production build, and diff checks.
-- [ ] Publish a stacked pull request against Milestone 3 and record remote PostgreSQL/CI evidence before advancing the roadmap.
+- [x] Publish a stacked pull request against Milestone 3 and record remote PostgreSQL/CI evidence before advancing the roadmap.
 
 ## Explicitly deferred
 

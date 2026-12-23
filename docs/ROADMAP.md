@@ -110,4 +110,6 @@ Milestone 3 is complete. Milestone 4 is now in progress with the local email/pas
 - Added opaque 256-bit session tokens with SHA-256-only persistence, seven-day expiry, PostgreSQL revocation, `HttpOnly`/`SameSite=Lax` cookies, and production `Secure` cookies.
 - Added same-origin mutation checks, no-store responses, generic login failures, and PostgreSQL-shared registration/login limits using the existing HMAC-pseudonymized client identity boundary.
 - Added transactional account/initial-session creation plus focused domain/API tests and isolated PostgreSQL tests for hashed persistence, uniqueness, cross-client login/session lookup, revocation, and expiry.
-- Local verification passes with 117 tests; 15 PostgreSQL integration tests are intentionally delegated to isolated CI. Milestone 4 remains `In progress` pending remote database evidence and its account-ownership/admin-authorization slices.
+- Published implementation commit `9e021e5cf33547082b148ecd93be0b9c754febe8` and opened stacked pull request #7 against the verified Milestone 3 branch.
+- GitHub Actions `Quality gates` run 51395552896 completed successfully with the new migration, idempotent seed, all 132 tests (including 15 PostgreSQL integration tests), lint, typecheck, and production build.
+- The authentication foundation is remotely verified. Milestone 4 remains `In progress`: account-owned order history/browser UI and safe administrator bootstrap/role enforcement remain.
