@@ -10,7 +10,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 | 1. Runnable foundation and first 3D scene | Complete | Clean install/build; CI; responsive shell; navigable procedural showroom; WebGL and reduced-motion fallback. |
 | 2. Persisted catalog/API and product inspection | Complete | PostgreSQL/Prisma migration and seed; validated catalog services; search/filter; shared product inspection; scene markers use persisted product IDs. |
 | 3. Cart and inventory-aware simulated checkout | Complete | Persistent cart; server repricing; idempotent guest checkout; transactional stock decrement; conflict/concurrency tests; secure receipt recovery; shared rate limits; explicit no-payment messaging. |
-| 4. Customer/admin authentication and authorization | Planned | Email/password registration/login/logout; secure revocable sessions; account-owned history; server-verified admin role; shared-persistence rate limits; safe admin bootstrap; authorization tests. |
+| 4. Customer/admin authentication and authorization | In progress | Email/password registration/login/logout; secure revocable sessions; account-owned history; server-verified admin role; shared-persistence rate limits; safe admin bootstrap; authorization tests. |
 | 5. Product, inventory, and order administration | Planned | Repository-managed media; validated product lifecycle; append-only inventory/admin audit; protected order workflow; transactional cancellation restock; focused integration/E2E tests. |
 | 6. Polish, accessibility, performance, and delivery | Planned | WCAG 2.2 AA verification; mobile/touch/keyboard/reduced-motion and runtime WebGL-failure fallback; asset audit; measured budgets; deployment/runbook docs; full clean verification. |
 
@@ -25,7 +25,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 
 ## Current milestone review
 
-Milestone 3 is complete. The cart, transactional no-payment checkout, browser receipt experience, token-backed recovery, and PostgreSQL-shared rate limits are verified. Milestone 4 customer/admin authentication and authorization is next.
+Milestone 3 is complete. Milestone 4 is now in progress with the local email/password and revocable-session security boundary; account order ownership and administrator authorization remain follow-up slices.
 
 ## Progress log
 
@@ -102,3 +102,14 @@ Milestone 3 is complete. The cart, transactional no-payment checkout, browser re
 - Published commit `a4823d6154ed652289c9bcdad7ea3cbcb04ae330` on `feat/milestone-3-receipts-rate-limit` and opened stacked pull request #6 against the verified checkout-UI branch.
 - GitHub Actions `Quality gates` run 51123783725 completed successfully, including both migrations, idempotent seed, all 122 tests (12 PostgreSQL integration tests), lint, typecheck, and production build.
 - Milestone 3 advanced to `Complete`; every listed exit criterion now has repository and remote-CI evidence.
+
+### 2026-12-23 — Milestone 4 authentication foundation
+
+- Added normalized email/password customer registration, login, logout, and current-session endpoints; public registration has no role input and always creates a customer.
+- Added salted parameter-versioned `scrypt` password hashes and constant-time verification, including equal-cost verification for unknown accounts.
+- Added opaque 256-bit session tokens with SHA-256-only persistence, seven-day expiry, PostgreSQL revocation, `HttpOnly`/`SameSite=Lax` cookies, and production `Secure` cookies.
+- Added same-origin mutation checks, no-store responses, generic login failures, and PostgreSQL-shared registration/login limits using the existing HMAC-pseudonymized client identity boundary.
+- Added transactional account/initial-session creation plus focused domain/API tests and isolated PostgreSQL tests for hashed persistence, uniqueness, cross-client login/session lookup, revocation, and expiry.
+- Published implementation commit `9e021e5cf33547082b148ecd93be0b9c754febe8` and opened stacked pull request #7 against the verified Milestone 3 branch.
+- GitHub Actions `Quality gates` run 51395552896 completed successfully with the new migration, idempotent seed, all 132 tests (including 15 PostgreSQL integration tests), lint, typecheck, and production build.
+- The authentication foundation is remotely verified. Milestone 4 remains `In progress`: account-owned order history/browser UI and safe administrator bootstrap/role enforcement remain.
