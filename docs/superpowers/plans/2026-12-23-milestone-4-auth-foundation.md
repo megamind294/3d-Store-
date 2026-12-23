@@ -18,21 +18,21 @@ Establish the server-owned customer identity boundary with local email/password 
 
 ### 1. Persistence and domain boundary
 
-- [ ] Add customer/admin roles, users, revocable sessions, and optional order ownership to Prisma.
-- [ ] Add a forward-only migration with database constraints and indexes.
-- [ ] Implement strict credential parsing, password hashing/verification, opaque token handling, and session lifecycle services.
+- [x] Add customer/admin roles, users, revocable sessions, and optional order ownership to Prisma.
+- [x] Add a forward-only migration with database constraints and indexes.
+- [x] Implement strict credential parsing, password hashing/verification, opaque token handling, and session lifecycle services.
 
 ### 2. HTTP boundary
 
-- [ ] Add same-origin registration, login, and logout routes plus a read-only current-session route.
-- [ ] Add secure cookie serialization/parsing and stable validation, conflict, authentication, rate-limit, and availability responses.
-- [ ] Ensure registration always creates a customer and no public input can select an admin role.
+- [x] Add same-origin registration, login, and logout routes plus a read-only current-session route.
+- [x] Add secure cookie serialization/parsing and stable validation, conflict, authentication, rate-limit, and availability responses.
+- [x] Ensure registration always creates a customer and no public input can select an admin role.
 
 ### 3. Verification and records
 
-- [ ] Add focused unit/API tests for validation, password verification, cookie security, generic failures, CSRF containment, and rate limits.
-- [ ] Add isolated PostgreSQL tests for normalized-email uniqueness, hashed credentials/tokens, session lookup, expiry, and revocation across Prisma clients.
-- [ ] Run Prisma validation/generation, lint, typecheck, tests, production build, and diff checks.
+- [x] Add focused unit/API tests for validation, password verification, cookie security, generic failures, CSRF containment, and rate limits.
+- [x] Add isolated PostgreSQL tests for normalized-email uniqueness, hashed credentials/tokens, session lookup, expiry, and revocation across Prisma clients.
+- [x] Run Prisma validation/generation, lint, typecheck, tests, production build, and diff checks.
 - [ ] Publish a stacked pull request against Milestone 3 and record remote PostgreSQL/CI evidence before advancing the roadmap.
 
 ## Explicitly deferred

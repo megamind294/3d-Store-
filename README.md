@@ -19,9 +19,10 @@ A portfolio storefront for **NOVA**, a contemporary technology shop. It combines
 - Transactional `POST /api/checkout` order creation with server-owned totals, atomic stock decrement, idempotent retries, immutable product snapshots, and hashed guest receipt tokens.
 - Accessible simulated-checkout review and receipt states with retry-safe browser idempotency, cart preservation on failures, and a bounded device-local receipt-token ledger.
 - Token-backed guest receipt recovery through same-origin POST requests, plus atomic PostgreSQL-shared checkout and receipt rate limits with HMAC-pseudonymized client identifiers.
+- Local email/password customer accounts with salted `scrypt` hashes, opaque seven-day `HttpOnly` sessions, PostgreSQL revocation, same-origin mutations, and shared registration/login limits.
 - Locked dependencies, pull-request CI, component tests, type checking, linting, and a production-build gate.
 
-The completed checkout flow is simulated and never processes a payment. Customer/admin authentication and authorization are next in Milestone 4; administration remains Milestone 5.
+The completed checkout flow is simulated and never processes a payment. Milestone 4 authentication is in progress: the customer account/session API is implemented, while account-owned order history, browser account UI, safe admin bootstrap, and role enforcement remain. Administration remains Milestone 5.
 
 ## Run locally
 
@@ -59,6 +60,7 @@ The exact verified dependency set is recorded in `package.json` and `package-loc
 - [Milestone 3 transactional-checkout plan](docs/superpowers/plans/2026-12-20-milestone-3-checkout-backend.md)
 - [Milestone 3 checkout-experience plan](docs/superpowers/plans/2026-12-21-milestone-3-checkout-ui.md)
 - [Milestone 3 receipt/reliability plan](docs/superpowers/plans/2026-12-22-milestone-3-receipts-rate-limit.md)
+- [Milestone 4 authentication-foundation plan](docs/superpowers/plans/2026-12-23-milestone-4-auth-foundation.md)
 - [Evidence-based roadmap](docs/ROADMAP.md)
 - [Asset attribution ledger](docs/ASSET_ATTRIBUTION.md)
 
