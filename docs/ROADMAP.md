@@ -25,7 +25,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 
 ## Current milestone review
 
-Milestone 3 is complete. The cart, transactional no-payment checkout, browser receipt experience, token-backed recovery, and PostgreSQL-shared rate limits are verified. Milestone 4 customer/admin authentication and authorization is next.
+Milestone 3 is complete. Milestone 4 is now in progress with the local email/password and revocable-session security boundary; account order ownership and administrator authorization remain follow-up slices.
 
 ## Progress log
 
