@@ -25,7 +25,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 
 ## Current milestone review
 
-Milestone 3 is complete. Milestone 4 is now in progress with the local email/password and revocable-session security boundary; account order ownership and administrator authorization remain follow-up slices.
+Milestone 3 is complete. Milestone 4 is now in progress with the local email/password and revocable-session security boundary; checkout now assigns orders to the signed-in account, with a private order-history API. Browser account UI and administrator authorization remain.
 
 ## Progress log
 
@@ -113,3 +113,11 @@ Milestone 3 is complete. Milestone 4 is now in progress with the local email/pas
 - Published implementation commit `9e021e5cf33547082b148ecd93be0b9c754febe8` and opened stacked pull request #7 against the verified Milestone 3 branch.
 - GitHub Actions `Quality gates` run 51395552896 completed successfully with the new migration, idempotent seed, all 132 tests (including 15 PostgreSQL integration tests), lint, typecheck, and production build.
 - The authentication foundation is remotely verified. Milestone 4 remains `In progress`: account-owned order history/browser UI and safe administrator bootstrap/role enforcement remain.
+
+### 2026-12-24 — Account-owned checkout and order history API
+
+- New signed-in checkouts associate orders with the account resolved from the server session. Existing guest orders are not claimed or reassigned.
+- Checkout replays require the same account (or guest context) as the original order. Account history returns up to 20 recent order snapshots, always scoped to the session account and never cached.
+- The existing receipt-token flow remains a separate bearer-access path for individual receipts; account history never returns those tokens or idempotency keys.
+- Added route and PostgreSQL coverage. Verify the full suite on the stacked PR; local Git cloning was blocked by TLS certificate validation.
+- Next: customer-facing account and history UI, safe admin bootstrap, and server-side role enforcement.

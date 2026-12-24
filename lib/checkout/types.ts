@@ -28,6 +28,8 @@ export type CheckoutResult = {
   replayed: boolean;
 };
 
+export class CheckoutIdentityConflictError extends Error {}
+
 export class CheckoutConflictError extends Error {
   constructor(readonly conflicts: CheckoutConflict[]) {
     super('Inventory conflict.');
