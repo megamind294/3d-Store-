@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import type {PrismaClient} from '../../generated/prisma/client';
 import {createReceiptToken, hashReceiptToken} from './token';
-import {CheckoutConflictError, type CheckoutConflict, type CheckoutInput, type CheckoutResult} from './types';
+import {CheckoutConflictError, CheckoutIdentityConflictError, type CheckoutConflict, type CheckoutInput, type CheckoutResult} from './types';
 
 type StoredOrder = Awaited<ReturnType<PrismaClient['order']['findUnique']>>;
 
@@ -24,7 +24,9 @@ function toResult(
   }>},
   receiptToken: string,
   replayed: boolean,
+  ownerId: string | null,
 ): CheckoutResult {
+  if (order.userId !== ownerId) throw new CheckoutIdentityConflictError();
   if (order.receiptTokenHash !== hashReceiptToken(receiptToken)) {
     throw new Error('Receipt token secret does not match the stored order.');
   }
@@ -53,11 +55,12 @@ export async function checkout(
   prisma: PrismaClient,
   input: CheckoutInput,
   receiptSecret: string,
+  ownerId: string | null = null,
 ): Promise<CheckoutResult> {
   const receiptToken = createReceiptToken(receiptSecret, input.idempotencyKey);
   const receiptTokenHash = hashReceiptToken(receiptToken);
   const existing = await findOrder(prisma, input.idempotencyKey);
-  if (existing) return toResult(existing, receiptToken, true);
+  if (existing) return toResult(existing, receiptToken, true, ownerId);
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
@@ -110,21 +113,21 @@ export async function checkout(
         const order = await transaction.order.create({
           data: {
             id: randomUUID(), idempotencyKey: input.idempotencyKey, receiptTokenHash,
-            currency: 'PLN', subtotalGrosz, totalGrosz: subtotalGrosz,
+            currency: 'PLN', subtotalGrosz, totalGrosz: subtotalGrosz, userId: ownerId,
             items: {create: snapshots},
-            statusHistory: {create: {id: randomUUID(), newStatus: 'PLACED', actor: 'GUEST'}},
+            statusHistory: {create: {id: randomUUID(), newStatus: 'PLACED', actor: ownerId === null ? 'GUEST' : 'CUSTOMER'}},
           },
           include: {items: {orderBy: {id: 'asc'}}},
         });
         return {order, replayed: false};
       }, {isolationLevel: 'Serializable'});
 
-      return toResult(created.order, receiptToken, created.replayed);
+      return toResult(created.order, receiptToken, created.replayed, ownerId);
     } catch (error) {
       if (error instanceof CheckoutConflictError) throw error;
       if (prismaCode(error) === 'P2002') {
         const replay = await findOrder(prisma, input.idempotencyKey);
-        if (replay) return toResult(replay, receiptToken, true);
+        if (replay) return toResult(replay, receiptToken, true, ownerId);
       }
       if (prismaCode(error) === 'P2034' && attempt < 2) continue;
       throw error;

@@ -1,6 +1,6 @@
 import {describe, expect, it, vi} from 'vitest';
 import {createCheckoutHandler} from '../app/api/checkout/route';
-import {CheckoutConflictError, type CheckoutResult} from '../lib/checkout/types';
+import {CheckoutConflictError, CheckoutIdentityConflictError, type CheckoutResult} from '../lib/checkout/types';
 import {RateLimitExceededError} from '../lib/security/rate-limit';
 
 const input = {idempotencyKey: '2f43895b-aa17-4ca2-8c9b-950805ffd5aa', items: [{productId: 'prod-arc-one', quantity: 1}]};
@@ -26,7 +26,7 @@ describe('POST /api/checkout', () => {
     const response = await createCheckoutHandler(run)(request(input));
     expect(response.status).toBe(201);
     expect(response.headers.get('cache-control')).toBe('no-store');
-    expect(run).toHaveBeenCalledWith(input);
+    expect(run).toHaveBeenCalledWith(input, expect.any(Request));
     await expect(response.json()).resolves.toEqual(result);
   });
 
@@ -63,6 +63,14 @@ describe('POST /api/checkout', () => {
     const response = await createCheckoutHandler(run)(request(input));
     expect(response.status).toBe(409);
     await expect(response.json()).resolves.toEqual({error: 'Inventory conflict.', conflicts: [{productId: 'prod-arc-one', code: 'out_of_stock'}]});
+  });
+
+  it('rejects checkout owner mismatches without returning a receipt', async () => {
+    const run = vi.fn().mockRejectedValue(new CheckoutIdentityConflictError());
+    const response = await createCheckoutHandler(run)(request(input));
+    expect(response.status).toBe(409);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toEqual({error: 'Checkout could not be replayed for this session.'});
   });
 
   it('does not expose internal failures', async () => {

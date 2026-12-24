@@ -3,7 +3,8 @@ import {afterAll, beforeAll, beforeEach, describe, expect, it} from 'vitest';
 import type {PrismaClient} from '../generated/prisma/client';
 import {checkout} from '../lib/checkout/service';
 import {hashReceiptToken} from '../lib/checkout/token';
-import {CheckoutConflictError} from '../lib/checkout/types';
+import {listAccountOrders} from '../lib/account/orders';
+import {CheckoutConflictError, CheckoutIdentityConflictError} from '../lib/checkout/types';
 import {createPrismaClient} from '../lib/db/prisma';
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
@@ -58,6 +59,34 @@ describe.skipIf(!testDatabaseUrl)('transactional checkout', () => {
 
     expect(replay).toEqual({...first, replayed: true});
     await expect(prisma.product.findUniqueOrThrow({where: {id: firstId}, select: {stock: true}})).resolves.toEqual({stock: 2});
+  });
+
+  it('isolates account order history and prevents replays across account and guest contexts', async () => {
+    const ownerId = randomUUID();
+    const otherId = randomUUID();
+    await prisma.user.createMany({data: [ownerId, otherId].map((id) => ({
+      id, email: id + '@checkout.example', passwordHash: 'unused-test-fixture'.repeat(5),
+    }))});
+    try {
+      const input = {idempotencyKey: randomUUID(), items: [{productId: firstId, quantity: 1}]};
+      const guestInput = {...input, idempotencyKey: randomUUID()};
+      const owned = await checkout(prisma, input, secret, ownerId);
+      await checkout(prisma, guestInput, secret);
+      await expect(checkout(prisma, input, secret, ownerId)).resolves.toEqual({...owned, replayed: true});
+      await expect(checkout(prisma, input, secret, otherId)).rejects.toBeInstanceOf(CheckoutIdentityConflictError);
+      await expect(checkout(prisma, input, secret)).rejects.toBeInstanceOf(CheckoutIdentityConflictError);
+      await expect(checkout(prisma, guestInput, secret, ownerId)).rejects.toBeInstanceOf(CheckoutIdentityConflictError);
+
+      const history = await listAccountOrders(prisma, ownerId);
+      expect(history).toHaveLength(1);
+      expect(history[0]).toMatchObject({id: owned.order.id, totalGrosz: 1250});
+      expect(history[0]).not.toHaveProperty('receiptTokenHash');
+      expect(history[0]).not.toHaveProperty('idempotencyKey');
+      await expect(listAccountOrders(prisma, otherId)).resolves.toEqual([]);
+      await expect(prisma.product.findUniqueOrThrow({where: {id: firstId}, select: {stock: true}})).resolves.toEqual({stock: 1});
+    } finally {
+      await prisma.user.deleteMany({where: {id: {in: [ownerId, otherId]}}});
+    }
   });
 
   it('rolls back every decrement when any item conflicts', async () => {
