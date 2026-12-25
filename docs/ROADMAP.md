@@ -121,3 +121,10 @@ Milestone 3 is complete. Milestone 4 is now in progress with the local email/pas
 - The existing receipt-token flow remains a separate bearer-access path for individual receipts; account history never returns those tokens or idempotency keys.
 - Added route and PostgreSQL coverage. Verify the full suite on the stacked PR; local Git cloning was blocked by TLS certificate validation.
 - Next: customer-facing account and history UI, safe admin bootstrap, and server-side role enforcement.
+
+### 2026-12-25 — Customer-facing account experience
+
+- Added a storefront account link and responsive account screen for registration, sign-in, sign-out, and recent simulated orders.
+- The screen keeps credentials out of browser storage and relies on the existing server session and current-account history endpoints. Guest receipts stay separate.
+- Added component coverage for registration, session recovery, order details, sign-out, and error states. Full verification runs on the stacked pull request.
+- Remaining in Milestone 4: safe administrator bootstrap and server-side role enforcement.

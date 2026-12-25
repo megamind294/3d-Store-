@@ -25,7 +25,7 @@ export function StorefrontPage({page, query, errorMessage}: StorefrontPageProps)
       <header className="site-header">
         <a className="brand" href="#top" aria-label="NOVA home"><span className="brand-mark" aria-hidden="true">N</span>NOVA</a>
         <p className="demo-label">Portfolio demo — no payment is taken.</p>
-        <CartStatus/>
+        <div className="storefront-tools"><Link href="/account">Account</Link><CartStatus/></div>
       </header>
 
       <section className="hero" id="top">
