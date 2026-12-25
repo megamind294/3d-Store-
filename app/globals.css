@@ -188,3 +188,16 @@ kbd { padding: 3px 6px; color: var(--ink); border: 1px solid var(--line); border
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.storefront-tools { justify-self: end; display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; justify-content: end; }
+.storefront-tools a, .account-page a { color: var(--ink); padding: .55rem .25rem; }
+.account-page { width: min(46rem, calc(100% - 2rem)); margin: 0 auto; padding: 2rem 0 4rem; }
+.account-page .eyebrow { margin-top: 2rem; }
+.account-page h1 { font-size: clamp(2.6rem, 9vw, 5rem); }
+.account-card { margin-top: 1.5rem; padding: clamp(1rem, 4vw, 2rem); border: 1px solid var(--line); border-radius: 1rem; background: var(--panel); overflow-wrap: anywhere; }
+.account-form { display: grid; gap: 1rem; justify-items: start; margin-bottom: 1rem; }
+.account-form label { display: grid; gap: .4rem; width: min(100%, 26rem); }
+.account-form input { width: 100%; min-height: 44px; padding: .55rem .7rem; border: 1px solid var(--muted); border-radius: .5rem; background: #0a0c16; color: var(--ink); font: inherit; }
+.account-orders { padding-left: 1.25rem; }
+.account-orders summary { cursor: pointer; padding-block: .7rem; }
+.account-card :is(button, input, summary):focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
