@@ -22,7 +22,7 @@ A portfolio storefront for **NOVA**, a contemporary technology shop. It combines
 - Local email/password customer accounts with salted `scrypt` hashes, opaque seven-day `HttpOnly` sessions, PostgreSQL revocation, same-origin mutations, and shared registration/login limits.
 - Locked dependencies, pull-request CI, component tests, type checking, linting, and a production-build gate.
 
-The completed checkout flow is simulated and never processes a payment. Milestone 4 authentication is in progress: the customer account/session API is implemented, while account-owned order history, browser account UI, safe admin bootstrap, and role enforcement remain. Administration remains Milestone 5.
+The completed checkout flow is simulated and never processes a payment. The storefront includes a customer account page and account-owned order history. Administrators use the same sign-in, but are created only through the operator command below. Product and order administration remain Milestone 5.
 
 ## Run locally
 
@@ -38,6 +38,12 @@ npm run dev
 Copy `.env.example` to `.env` and replace its local connection string before running the database commands. Add separate private `RECEIPT_TOKEN_SECRET` and `RATE_LIMIT_SECRET` values containing at least 32 random characters; keep them stable and never commit them. Production must run behind a trusted proxy that overwrites `X-Forwarded-For` or `X-Real-IP` before requests reach the application. Open `http://localhost:3000`. The conventional catalog is the initial experience. If WebGL is available, choose **Explore in 3D**.
 
 Database integration tests never use `DATABASE_URL`. Set `TEST_DATABASE_URL` to a dedicated, disposable PostgreSQL database after applying the migration and seed there; the CI workflow provisions this isolated database automatically. Never point `TEST_DATABASE_URL` at a development, staging, or production database.
+
+## Provision an administrator
+
+After applying migrations, run `npm run admin:provision` from a trusted operator shell with the intended `DATABASE_URL` and a dedicated `NOVA_ADMIN_EMAIL` and `NOVA_ADMIN_PASSWORD` injected for that process. Use a unique, randomly generated password (12–128 characters); do not put credentials in shell history, command arguments, source files, or logs. Remove the provisioning variables after use. The command only inserts a new account: it never changes the role or password of an existing account, and it does not issue a session. There is no public provisioning endpoint.
+
+Sign in through `/account`. The read-only `GET /api/admin/access` responds with 204 for admins, 401 without a valid session, and 403 for customers. Future privileged operations must call the server-side guard themselves; client UI visibility or a prior access probe does not authorize a mutation.
 
 ## Quality gates
 

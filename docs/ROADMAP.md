@@ -10,7 +10,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 | 1. Runnable foundation and first 3D scene | Complete | Clean install/build; CI; responsive shell; navigable procedural showroom; WebGL and reduced-motion fallback. |
 | 2. Persisted catalog/API and product inspection | Complete | PostgreSQL/Prisma migration and seed; validated catalog services; search/filter; shared product inspection; scene markers use persisted product IDs. |
 | 3. Cart and inventory-aware simulated checkout | Complete | Persistent cart; server repricing; idempotent guest checkout; transactional stock decrement; conflict/concurrency tests; secure receipt recovery; shared rate limits; explicit no-payment messaging. |
-| 4. Customer/admin authentication and authorization | In progress | Email/password registration/login/logout; secure revocable sessions; account-owned history; server-verified admin role; shared-persistence rate limits; safe admin bootstrap; authorization tests. |
+| 4. Customer/admin authentication and authorization | Complete | Email/password registration/login/logout; secure revocable sessions; account-owned history; server-verified admin role; shared-persistence rate limits; safe admin bootstrap; authorization tests. |
 | 5. Product, inventory, and order administration | Planned | Repository-managed media; validated product lifecycle; append-only inventory/admin audit; protected order workflow; transactional cancellation restock; focused integration/E2E tests. |
 | 6. Polish, accessibility, performance, and delivery | Planned | WCAG 2.2 AA verification; mobile/touch/keyboard/reduced-motion and runtime WebGL-failure fallback; asset audit; measured budgets; deployment/runbook docs; full clean verification. |
 
@@ -25,7 +25,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 
 ## Current milestone review
 
-Milestone 3 is complete. Milestone 4 is now in progress with the local email/password and revocable-session security boundary; checkout now assigns orders to the signed-in account, with a private order-history API. Browser account UI and administrator authorization remain.
+Milestone 4 is complete on the verified PR stack. Milestone 5 starts with protected product and inventory administration. The stack is not yet merged.
 
 ## Progress log
 
@@ -128,3 +128,9 @@ Milestone 3 is complete. Milestone 4 is now in progress with the local email/pas
 - The screen keeps credentials out of browser storage and relies on the existing server session and current-account history endpoints. Guest receipts stay separate.
 - Added component coverage for registration, session recovery, order details, sign-out, and error states. Full verification runs on the stacked pull request.
 - Remaining in Milestone 4: safe administrator bootstrap and server-side role enforcement.
+
+### 2026-12-26 — Administrator identity boundary
+
+- Added an operator-only, create-only administrator provisioning command: no seed credentials, public endpoint, promotion of existing accounts, or session issuance.
+- Added a reusable guard that reads the live role on each authorization check and a non-cacheable, read-only access probe. Future product and order operations must authorize server-side at their own boundary.
+- Added route coverage and PostgreSQL tests for account collisions, live role changes, and revocation. [PR #10](https://github.com/megamind294/3d-Store-/pull/10) passed [Quality gates](https://github.com/megamind294/3d-Store-/actions/runs/51982068932), including PostgreSQL, lint, typecheck, tests, and production build. Milestone 4 is complete on the open PR stack; next is Milestone 5.
