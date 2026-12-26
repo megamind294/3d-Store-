@@ -128,3 +128,9 @@ Milestone 3 is complete. Milestone 4 is now in progress with the local email/pas
 - The screen keeps credentials out of browser storage and relies on the existing server session and current-account history endpoints. Guest receipts stay separate.
 - Added component coverage for registration, session recovery, order details, sign-out, and error states. Full verification runs on the stacked pull request.
 - Remaining in Milestone 4: safe administrator bootstrap and server-side role enforcement.
+
+### 2026-12-26 — Administrator identity boundary
+
+- Added an operator-only, create-only administrator provisioning command: no seed credentials, public endpoint, promotion of existing accounts, or session issuance.
+- Added a reusable guard that reads the live role on each authorization check and a non-cacheable, read-only access probe. Future product and order operations must authorize server-side at their own boundary.
+- Added route coverage and PostgreSQL tests for account collisions, live role changes, and revocation. Verify on the stacked pull request before marking Milestone 4 complete.

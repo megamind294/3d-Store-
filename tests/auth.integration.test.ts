@@ -1,6 +1,7 @@
 import {afterAll, beforeAll, beforeEach, describe, expect, it} from 'vitest';
 import type {PrismaClient} from '../generated/prisma/client';
 import {createPrismaClient} from '../lib/db/prisma';
+import {AdminEmailInUseError, provisionAdmin, requireAdmin} from '../lib/auth/admin';
 import {login, register, resolveSession, revokeSession} from '../lib/auth/service';
 import {hashSessionToken} from '../lib/auth/session';
 import {AccountExistsError, InvalidCredentialsError} from '../lib/auth/types';
@@ -41,6 +42,25 @@ describe.skipIf(!testDatabaseUrl)('authentication persistence', () => {
     await expect(register(secondClient, {email, password: 'another valid password'})).rejects.toBeInstanceOf(AccountExistsError);
     await expect(login(secondClient, {email, password: 'incorrect password value'})).rejects.toBeInstanceOf(InvalidCredentialsError);
     await expect(login(secondClient, {email: 'missing-auth@example.com', password: 'incorrect password value'})).rejects.toBeInstanceOf(InvalidCredentialsError);
+  });
+
+  it('provisions admins without sessions and refuses to promote or overwrite existing accounts', async () => {
+    const customer = await register(firstClient, {email, password: 'customer secret phrase'});
+    await expect(provisionAdmin(secondClient, {email: email.toUpperCase(), password: 'another secret phrase'}))
+      .rejects.toBeInstanceOf(AdminEmailInUseError);
+    await expect(requireAdmin(secondClient, customer.token)).rejects.toMatchObject({status: 403});
+    await expect(login(secondClient, {email, password: 'customer secret phrase'})).resolves.toMatchObject({user: {role: 'CUSTOMER'}});
+
+    await firstClient.user.delete({where: {email}});
+    const admin = await provisionAdmin(firstClient, {email, password: 'dedicated admin phrase'});
+    await expect(secondClient.session.count({where: {userId: admin.id}})).resolves.toBe(0);
+    const session = await login(secondClient, {email, password: 'dedicated admin phrase'});
+    await expect(requireAdmin(firstClient, session.token)).resolves.toMatchObject({id: admin.id, role: 'ADMIN'});
+    await firstClient.user.update({where: {id: admin.id}, data: {role: 'CUSTOMER'}});
+    await expect(requireAdmin(secondClient, session.token)).rejects.toMatchObject({status: 403});
+    await firstClient.user.update({where: {id: admin.id}, data: {role: 'ADMIN'}});
+    await revokeSession(firstClient, session.token);
+    await expect(requireAdmin(secondClient, session.token)).rejects.toMatchObject({status: 401});
   });
 
   it('authenticates across clients and immediately observes revocation and expiry', async () => {

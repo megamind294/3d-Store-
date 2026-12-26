@@ -54,7 +54,7 @@ export async function login(prisma: PrismaClient, credentials: Credentials, now 
   return persistSession(prisma, publicUser(user), now);
 }
 
-export async function resolveSession(prisma: PrismaClient, token: string, now = new Date()): Promise<AuthSession | null> {
+export async function resolveSession(prisma: Pick<PrismaClient, 'session'>, token: string, now = new Date()): Promise<AuthSession | null> {
   const session = await prisma.session.findUnique({
     where: {tokenHash: hashSessionToken(token)},
     select: {expiresAt: true, revokedAt: true, user: {select: {id: true, email: true, role: true}}},
