@@ -75,6 +75,7 @@ model Product {
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   orderItems  OrderItem[]
+  adminEvents ProductAdminEvent[]
 
   @@index([categoryId, status])
   @@index([status, featured])
@@ -137,4 +138,16 @@ model RateLimitBucket {
 
   @@id([scope, identityHash, windowStart])
   @@index([expiresAt])
+}
+
+model ProductAdminEvent {
+  id        String   @id
+  productId String
+  actorId   String
+  action    String
+  snapshot  Json
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([productId, createdAt])
 }

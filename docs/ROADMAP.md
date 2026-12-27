@@ -11,7 +11,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 | 2. Persisted catalog/API and product inspection | Complete | PostgreSQL/Prisma migration and seed; validated catalog services; search/filter; shared product inspection; scene markers use persisted product IDs. |
 | 3. Cart and inventory-aware simulated checkout | Complete | Persistent cart; server repricing; idempotent guest checkout; transactional stock decrement; conflict/concurrency tests; secure receipt recovery; shared rate limits; explicit no-payment messaging. |
 | 4. Customer/admin authentication and authorization | Complete | Email/password registration/login/logout; secure revocable sessions; account-owned history; server-verified admin role; shared-persistence rate limits; safe admin bootstrap; authorization tests. |
-| 5. Product, inventory, and order administration | Planned | Repository-managed media; validated product lifecycle; append-only inventory/admin audit; protected order workflow; transactional cancellation restock; focused integration/E2E tests. |
+| 5. Product, inventory, and order administration | In progress | Repository-managed media; validated product lifecycle; append-only inventory/admin audit; protected order workflow; transactional cancellation restock; focused integration/E2E tests. |
 | 6. Polish, accessibility, performance, and delivery | Planned | WCAG 2.2 AA verification; mobile/touch/keyboard/reduced-motion and runtime WebGL-failure fallback; asset audit; measured budgets; deployment/runbook docs; full clean verification. |
 
 ## Milestone 0 checklist
@@ -25,7 +25,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 
 ## Current milestone review
 
-Milestone 4 is complete on the verified PR stack. Milestone 5 starts with protected product and inventory administration. The stack is not yet merged.
+Milestone 4 is complete on the verified PR stack. Milestone 5 is in progress with protected product lifecycle APIs. Inventory adjustments, admin UI, and order operations remain. The stack is not yet merged.
 
 ## Progress log
 
@@ -134,3 +134,9 @@ Milestone 4 is complete on the verified PR stack. Milestone 5 starts with protec
 - Added an operator-only, create-only administrator provisioning command: no seed credentials, public endpoint, promotion of existing accounts, or session issuance.
 - Added a reusable guard that reads the live role on each authorization check and a non-cacheable, read-only access probe. Future product and order operations must authorize server-side at their own boundary.
 - Added route coverage and PostgreSQL tests for account collisions, live role changes, and revocation. [PR #10](https://github.com/megamind294/3d-Store-/pull/10) passed [Quality gates](https://github.com/megamind294/3d-Store-/actions/runs/51982068932), including PostgreSQL, lint, typecheck, tests, and production build. Milestone 4 is complete on the open PR stack; next is Milestone 5.
+
+### 2026-12-27 — Protected product lifecycle API
+
+- Added admin-only product listing (25 per page), draft creation, metadata edits, publishing, and archiving. Stock and scene placement cannot be set through this API; new products start at zero stock and appear in the normal catalog after publishing.
+- Product changes and their audit snapshots commit together, using the administrator identity resolved from the server session. No physical product deletion or audit-edit operation is exposed.
+- No deployment or production data change. Verify the integration suite on the stacked PR; follow up with stock adjustments and inventory audit, browser administration, and order workflows.
