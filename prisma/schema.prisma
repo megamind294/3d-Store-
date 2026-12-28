@@ -76,6 +76,7 @@ model Product {
   updatedAt   DateTime      @updatedAt
   orderItems  OrderItem[]
   adminEvents ProductAdminEvent[]
+  adjustments InventoryAdjustment[]
 
   @@index([categoryId, status])
   @@index([status, featured])
@@ -150,4 +151,18 @@ model ProductAdminEvent {
   product   Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@index([productId, createdAt])
+}
+
+model InventoryAdjustment {
+  id             String   @id
+  productId      String
+  actorId        String
+  previousStock  Int
+  delta          Int
+  resultingStock Int
+  reason         String
+  createdAt      DateTime @default(now())
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([productId, createdAt, id])
 }

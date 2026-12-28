@@ -140,3 +140,9 @@ Milestone 4 is complete on the verified PR stack. Milestone 5 is in progress wit
 - Added admin-only product listing (25 per page), draft creation, metadata edits, publishing, and archiving. Stock and scene placement cannot be set through this API; new products start at zero stock and appear in the normal catalog after publishing.
 - Product changes and their audit snapshots commit together, using the administrator identity resolved from the server session. No physical product deletion or audit-edit operation is exposed.
 - No deployment or production data change. Verify the integration suite on the stacked PR; follow up with stock adjustments and inventory audit, browser administration, and order workflows.
+
+### 2026-12-28 — Stock adjustments and manual inventory history
+
+- Administrator-only POST /api/admin/inventory adjusts a draft or active product by a bounded signed quantity, with a required reason and the expected stock from the admin product list. Stale or out-of-range requests return 409; refresh before attempting another adjustment.
+- Stock and actor-attributed before/after history commit together in PostgreSQL. GET /api/admin/inventory?productId=…&offset=0 returns up to 25 recent manual adjustments. The API only appends or reads history; this is not a reconciliation ledger for checkout, cancellation, or seed operations.
+- Verify migration and concurrent-adjustment coverage in the stacked PR. Browser product/inventory management and order administration remain.
