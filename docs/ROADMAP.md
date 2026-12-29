@@ -146,3 +146,9 @@ Milestone 4 is complete on the verified PR stack. Milestone 5 is in progress wit
 - Administrator-only POST /api/admin/inventory adjusts a draft or active product by a bounded signed quantity, with a required reason and the expected stock from the admin product list. Stale or out-of-range requests return 409; refresh before attempting another adjustment.
 - Stock and actor-attributed before/after history commit together in PostgreSQL. GET /api/admin/inventory?productId=…&offset=0 returns up to 25 recent manual adjustments. The API only appends or reads history; this is not a reconciliation ledger for checkout, cancellation, or seed operations.
 - Verify migration and concurrent-adjustment coverage in the stacked PR. Browser product/inventory management and order administration remain.
+
+### 2026-12-29 — Browser product and inventory administration
+
+- Added a server-gated /admin page with a category selector, product pagination, draft creation, metadata edits, publishing, and confirmed archiving.
+- Added stock adjustment controls using the last displayed quantity and a required reason, plus recent manual history. Failed or uncertain updates require a fresh product read before retrying. Existing APIs retain independent role checks.
+- Added browser component coverage for access denial and stale stock recovery. Order management and repository-managed product media remain separate work.
