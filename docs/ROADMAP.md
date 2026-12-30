@@ -152,3 +152,10 @@ Milestone 4 is complete on the verified PR stack. Milestone 5 is in progress wit
 - Added a server-gated /admin page with a category selector, product pagination, draft creation, metadata edits, publishing, and confirmed archiving.
 - Added stock adjustment controls using the last displayed quantity and a required reason, plus recent manual history. Failed or uncertain updates require a fresh product read before retrying. Existing APIs retain independent role checks.
 - Added browser component coverage for access denial and stale stock recovery. Order management and repository-managed product media remain separate work.
+
+### 2026-12-30 — Simulated order administration API
+
+- Added admin-only order listing with status filtering and bounded pages; list responses omit customer identifiers, idempotency keys and receipt credentials.
+- Added guarded order transitions: placed to processing or cancelled, and processing to completed or cancelled. Completed and cancelled orders are terminal.
+- Cancellation restores reserved units in the same PostgreSQL transaction as the state change and attributed order history. Stale transitions and stock overflow roll back. Cancellation history lives with the order, separate from manual adjustment history.
+- Added API and PostgreSQL integration coverage. Browser order controls and repository-managed product media remain in Milestone 5.
