@@ -159,3 +159,4 @@ Milestone 4 is complete on the verified PR stack. Milestone 5 is in progress wit
 - Added guarded order transitions: placed to processing or cancelled, and processing to completed or cancelled. Completed and cancelled orders are terminal.
 - Cancellation restores reserved units in the same PostgreSQL transaction as the state change and attributed order history. Stale transitions and stock overflow roll back. Cancellation history lives with the order, separate from manual adjustment history.
 - Added API and PostgreSQL integration coverage. Browser order controls and repository-managed product media remain in Milestone 5.
+- Replaced the fixed-date session expiry fixture with relative time so the existing authentication suite remains valid as the calendar advances.

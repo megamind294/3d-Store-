@@ -3,7 +3,7 @@ import type {PrismaClient} from '../generated/prisma/client';
 import {createPrismaClient} from '../lib/db/prisma';
 import {AdminEmailInUseError, provisionAdmin, requireAdmin} from '../lib/auth/admin';
 import {login, register, resolveSession, revokeSession} from '../lib/auth/service';
-import {hashSessionToken} from '../lib/auth/session';
+import {hashSessionToken, SESSION_LIFETIME_MS} from '../lib/auth/session';
 import {AccountExistsError, InvalidCredentialsError} from '../lib/auth/types';
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
@@ -70,7 +70,9 @@ describe.skipIf(!testDatabaseUrl)('authentication persistence', () => {
     await revokeSession(firstClient, loggedIn.token);
     await expect(resolveSession(secondClient, loggedIn.token)).resolves.toBeNull();
 
-    const another = await login(firstClient, {email, password: 'correct horse battery'}, new Date('2026-12-23T12:00:00.000Z'));
-    await expect(resolveSession(secondClient, another.token, new Date('2026-12-30T12:00:00.001Z'))).resolves.toBeNull();
+    const issuedAt = new Date();
+    const another = await login(firstClient, {email, password: 'correct horse battery'}, issuedAt);
+    const afterExpiry = new Date(issuedAt.getTime() + SESSION_LIFETIME_MS + 1);
+    await expect(resolveSession(secondClient, another.token, afterExpiry)).resolves.toBeNull();
   });
 });
