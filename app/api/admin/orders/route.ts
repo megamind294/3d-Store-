@@ -1,5 +1,5 @@
 import {z, ZodError} from 'zod';
-import {listAdminOrders, OrderConflict, orderStatus, orderTransition} from '../../../../lib/admin/orders';
+import {listAdminOrders, OrderConflict, orderStatus, orderTransition, transitionOrder} from '../../../../lib/admin/orders';
 import {AdminAccessError, requireAdmin} from '../../../../lib/auth/admin';
 import {readSessionToken} from '../../../../lib/auth/session';
 import {getPrisma} from '../../../../lib/db/prisma';
