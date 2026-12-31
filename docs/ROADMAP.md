@@ -160,3 +160,9 @@ Milestone 4 is complete on the verified PR stack. Milestone 5 is in progress wit
 - Cancellation restores reserved units in the same PostgreSQL transaction as the state change and attributed order history. Stale transitions and stock overflow roll back. Cancellation history lives with the order, separate from manual adjustment history.
 - Added API and PostgreSQL integration coverage. Browser order controls and repository-managed product media remain in Milestone 5.
 - Replaced the fixed-date session expiry fixture with relative time so the existing authentication suite remains valid as the calendar advances.
+
+### 2026-12-31 — Browser order management
+
+- Added a server-gated /admin/orders workspace with status filtering, pagination, order lines and recent history. Each API call continues to enforce its own role check.
+- Browser controls share the backend transition rules, confirm cancellation explicitly, and require a fresh read after conflicts or uncertain mutation outcomes. Nothing is charged or refunded.
+- Added component tests for filtering, terminal orders, cancellation confirmation and stale-state recovery. Repository-managed product media remains in Milestone 5.
