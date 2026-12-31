@@ -22,6 +22,6 @@ export default async function AdminPage() {
     <Link href="/account">← Back to your account</Link>
     <p className="eyebrow">NOVA OPERATIONS</p>
     <h1>Product administration</h1>
-    {categories ? <AdminCatalog categories={categories}/> : <p role="alert">{message}</p>}
+    {categories ? <><p><Link href="/admin/orders">Manage simulated orders</Link></p><AdminCatalog categories={categories}/></> : <p role="alert">{message}</p>}
   </main>;
 }

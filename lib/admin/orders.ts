@@ -2,8 +2,8 @@ import {randomUUID} from 'node:crypto';
 import {z} from 'zod';
 import type {PrismaClient} from '../../generated/prisma/client';
 
-export const orderStatus = z.enum(['PLACED', 'PROCESSING', 'COMPLETED', 'CANCELLED']);
-type Status = z.infer<typeof orderStatus>;
+import {allowedTransitions, orderStatus, type OrderStatus} from './order-states';
+export {orderStatus};
 export const orderTransition = z.strictObject({
   orderId: z.string().min(1).max(100),
   from: orderStatus,
@@ -11,15 +11,9 @@ export const orderTransition = z.strictObject({
 });
 export class OrderConflict extends Error {}
 
-const allowed: Record<Status, readonly Status[]> = {
-  PLACED: ['PROCESSING', 'CANCELLED'],
-  PROCESSING: ['COMPLETED', 'CANCELLED'],
-  COMPLETED: [],
-  CANCELLED: [],
-};
 type OrderDb = Pick<PrismaClient, 'order' | 'orderItem' | 'product' | 'orderStatusHistory'>;
 
-export function listAdminOrders(db: OrderDb, status: Status | undefined, offset: number) {
+export function listAdminOrders(db: OrderDb, status: OrderStatus | undefined, offset: number) {
   return db.order.findMany({
     where: status ? {status} : {}, orderBy: [{createdAt: 'desc'}, {id: 'desc'}], take: 25, skip: offset,
     select: {
@@ -36,7 +30,7 @@ export function listAdminOrders(db: OrderDb, status: Status | undefined, offset:
 /** Requires an open transaction and a verified administrator. */
 export async function transitionOrder(db: OrderDb, actorId: string, input: z.infer<typeof orderTransition>) {
   const {orderId, from, to} = input;
-  if (!allowed[from].includes(to)) throw new OrderConflict();
+  if (!allowedTransitions[from].includes(to)) throw new OrderConflict();
   const changed = await db.order.updateMany({where: {id: orderId, status: from}, data: {status: to}});
   if (changed.count !== 1) throw new OrderConflict();
 
