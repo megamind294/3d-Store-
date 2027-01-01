@@ -166,3 +166,10 @@ Milestone 4 is complete on the verified PR stack. Milestone 5 is in progress wit
 - Added a server-gated /admin/orders workspace with status filtering, pagination, order lines and recent history. Each API call continues to enforce its own role check.
 - Browser controls share the backend transition rules, confirm cancellation explicitly, and require a fresh read after conflicts or uncertain mutation outcomes. Nothing is charged or refunded.
 - Added component tests for filtering, terminal orders, cancellation confirmation and stale-state recovery. Repository-managed product media remains in Milestone 5.
+
+### 2027-01-01 — Repository-managed product illustrations
+
+- Added original local SVG artwork for the six seeded display products, recorded in the asset ledger.
+- The detail panel in list and 3D modes resolves images from a versioned stable-ID allowlist. Product metadata changes do not break artwork links. New products without an entry retain the text inspection panel.
+- No upload endpoint, external image requests, or dependency changes. To add art for another product, commit its SVG, update the registry and asset ledger, and run the tests.
+- Verify the stacked PR before closing Milestone 5. Next: Milestone 6 browser, accessibility, performance and delivery verification.
