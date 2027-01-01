@@ -1,5 +1,7 @@
 'use client';
 
+import Image from 'next/image';
+import {productIllustration} from '../../lib/catalog/product-media';
 import {useState, type CSSProperties} from 'react';
 import {useOptionalCart} from '../cart/CartProvider';
 import {formatPrice} from '../../lib/catalog/format';
@@ -25,6 +27,8 @@ export function ProductFallback({products, selectedId, onSelect, compact = false
 
   if (!selected) return <p>No products are available.</p>;
 
+  const illustration = productIllustration(selected.id);
+
   return (
     <div className={compact ? 'fallback-layout is-compact' : 'fallback-layout'}>
       <div className="fallback-products" aria-label="Showroom products">
@@ -46,6 +50,8 @@ export function ProductFallback({products, selectedId, onSelect, compact = false
       <aside className="selected-product" aria-label="Selected product" role="region">
         <p className="eyebrow">NOW INSPECTING</p>
         <h3>{selected.name}</h3>
+        {illustration && <Image src={illustration} alt="" width={320} height={240} unoptimized
+          style={{width: '100%', maxWidth: 320, height: 'auto'}}/>}
         <p>{selected.description}</p>
         <strong>{formatPrice(selected.priceGrosz)}</strong>
         <span>{selected.inStock ? 'In stock' : 'Currently out of stock'}</span>

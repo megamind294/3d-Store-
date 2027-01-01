@@ -11,7 +11,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 | 2. Persisted catalog/API and product inspection | Complete | PostgreSQL/Prisma migration and seed; validated catalog services; search/filter; shared product inspection; scene markers use persisted product IDs. |
 | 3. Cart and inventory-aware simulated checkout | Complete | Persistent cart; server repricing; idempotent guest checkout; transactional stock decrement; conflict/concurrency tests; secure receipt recovery; shared rate limits; explicit no-payment messaging. |
 | 4. Customer/admin authentication and authorization | Complete | Email/password registration/login/logout; secure revocable sessions; account-owned history; server-verified admin role; shared-persistence rate limits; safe admin bootstrap; authorization tests. |
-| 5. Product, inventory, and order administration | In progress | Repository-managed media; validated product lifecycle; append-only inventory/admin audit; protected order workflow; transactional cancellation restock; focused integration/E2E tests. |
+| 5. Product, inventory, and order administration | Complete on PR stack | Repository-managed media; validated product lifecycle; append-only inventory/admin audit; protected order workflow; transactional cancellation restock; focused integration/E2E tests. |
 | 6. Polish, accessibility, performance, and delivery | Planned | WCAG 2.2 AA verification; mobile/touch/keyboard/reduced-motion and runtime WebGL-failure fallback; asset audit; measured budgets; deployment/runbook docs; full clean verification. |
 
 ## Milestone 0 checklist
@@ -25,7 +25,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 
 ## Current milestone review
 
-Milestone 4 is complete on the verified PR stack. Milestone 5 is in progress with protected product lifecycle APIs. Inventory adjustments, admin UI, and order operations remain. The stack is not yet merged.
+Milestone 4 is complete on the verified PR stack. Milestone 5 is implemented and CI-verified on the open PR stack. Full browser end-to-end verification remains in Milestone 6. The stack is not yet merged.
 
 ## Progress log
 
@@ -166,3 +166,10 @@ Milestone 4 is complete on the verified PR stack. Milestone 5 is in progress wit
 - Added a server-gated /admin/orders workspace with status filtering, pagination, order lines and recent history. Each API call continues to enforce its own role check.
 - Browser controls share the backend transition rules, confirm cancellation explicitly, and require a fresh read after conflicts or uncertain mutation outcomes. Nothing is charged or refunded.
 - Added component tests for filtering, terminal orders, cancellation confirmation and stale-state recovery. Repository-managed product media remains in Milestone 5.
+
+### 2027-01-01 — Repository-managed product illustrations
+
+- Added original local SVG artwork for the six seeded display products, recorded in the asset ledger.
+- The detail panel in list and 3D modes resolves images from a versioned stable-ID allowlist. Product metadata changes do not break artwork links. New products without an entry retain the text inspection panel.
+- No upload endpoint, external image requests, or dependency changes. To add art for another product, commit its SVG, update the registry and asset ledger, and run the tests.
+- [PR #16](https://github.com/megamind294/3d-Store-/pull/16) passed [Quality gates](https://github.com/megamind294/3d-Store-/actions/runs/53172476952). Milestone 5 implementation is complete on the open stack; full browser end-to-end verification remains. Next: Milestone 6 browser, accessibility, performance and delivery verification.

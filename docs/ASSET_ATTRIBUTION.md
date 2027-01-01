@@ -8,7 +8,12 @@ Every external asset must be recorded here before it is merged.
 
 | Asset | Author | Source URL | License | Required attribution | Repository path | Modifications / notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| _None_ | — | — | — | — | — | Milestone 1 uses original procedural geometry and CSS only. |
+| arc-one concept illustration | Original project artwork, created with Codex | — | Project-authored; not third-party material | None from external sources | `public/products/arc-one.svg` | Hand-coded vector artwork for a fictional NOVA product. |
+| lumen-keys concept illustration | Original project artwork, created with Codex | — | Project-authored; not third-party material | None from external sources | `public/products/lumen-keys.svg` | Hand-coded vector artwork for a fictional NOVA product. |
+| vector-mini concept illustration | Original project artwork, created with Codex | — | Project-authored; not third-party material | None from external sources | `public/products/vector-mini.svg` | Hand-coded vector artwork for a fictional NOVA product. |
+| flux-watch concept illustration | Original project artwork, created with Codex | — | Project-authored; not third-party material | None from external sources | `public/products/flux-watch.svg` | Hand-coded vector artwork for a fictional NOVA product. |
+| halo-light concept illustration | Original project artwork, created with Codex | — | Project-authored; not third-party material | None from external sources | `public/products/halo-light.svg` | Hand-coded vector artwork for a fictional NOVA product. |
+| novapad-pro concept illustration | Original project artwork, created with Codex | — | Project-authored; not third-party material | None from external sources | `public/products/novapad-pro.svg` | Hand-coded vector artwork for a fictional NOVA product. |
 
 ## Rules
 
