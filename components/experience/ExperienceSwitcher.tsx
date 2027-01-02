@@ -1,6 +1,6 @@
 'use client';
 
-import {Component, useState, useSyncExternalStore, type ErrorInfo, type ReactNode} from 'react';
+import {Component, useCallback, useRef, useState, useSyncExternalStore, type ErrorInfo, type ReactNode} from 'react';
 import {detectWebGL, prefersReducedMotion, subscribeToReducedMotion} from '../../lib/experience';
 
 type ExperienceSwitcherProps = {
@@ -27,6 +27,22 @@ class SceneErrorBoundary extends Component<{children: ReactNode; fallback: React
 
 export function ExperienceSwitcher({scene, fallback}: ExperienceSwitcherProps) {
   const [mode, setMode] = useState<'list' | '3d'>('list');
+  const [contextLost, setContextLost] = useState(false);
+  const browseButton = useRef<HTMLButtonElement>(null);
+
+  const watchScene = useCallback((container: HTMLDivElement | null) => {
+    if (!container) return;
+    // WebGL context loss does not bubble. Capture it on the scene wrapper.
+    function onContextLost(event: Event) {
+      if (!(event.target instanceof HTMLCanvasElement)) return;
+      if (container?.contains(document.activeElement)) browseButton.current?.focus();
+      setMode('list');
+      setContextLost(true);
+    }
+    container.addEventListener('webglcontextlost', onContextLost, true);
+    return () => container.removeEventListener('webglcontextlost', onContextLost, true);
+  }, []);
+
   const webGLAvailable = useSyncExternalStore(
     () => () => undefined,
     detectWebGL,
@@ -56,12 +72,13 @@ export function ExperienceSwitcher({scene, fallback}: ExperienceSwitcherProps) {
             type="button"
             aria-pressed={mode === '3d'}
             disabled={!webGLAvailable}
-            onClick={() => setMode('3d')}
+            onClick={() => { setContextLost(false); setMode('3d'); }}
           >
             Explore in 3D
           </button>
           <button
             type="button"
+            ref={browseButton}
             aria-pressed={mode === 'list'}
             onClick={() => setMode('list')}
           >
@@ -70,9 +87,10 @@ export function ExperienceSwitcher({scene, fallback}: ExperienceSwitcherProps) {
         </div>
       </div>
       <p className="experience-status" role="status">{status}</p>
+      {contextLost && <p role="alert">The 3D showroom lost its graphics connection. You can browse the catalog or try 3D again.</p>}
       <div className="experience-content">
         {mode === '3d' && webGLAvailable
-          ? <SceneErrorBoundary key={mode} fallback={fallback}>{scene}</SceneErrorBoundary>
+          ? <div ref={watchScene}><SceneErrorBoundary key={mode} fallback={fallback}>{scene}</SceneErrorBoundary></div>
           : fallback}
       </div>
     </section>

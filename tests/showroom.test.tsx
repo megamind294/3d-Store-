@@ -1,11 +1,16 @@
-import {render, screen} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {afterEach, describe, expect, it, vi} from 'vitest';
+import {StorefrontExperience} from '../components/shop/StorefrontExperience';
 import {ExperienceSwitcher} from '../components/experience/ExperienceSwitcher';
 import {CameraGuide} from '../components/scene/CameraRig';
 import {SHOP_ORBIT_CONTROLS} from '../components/scene/ShopScene';
 import {ProductFallback} from '../components/shop/ProductFallback';
 import {testProducts} from './fixtures/catalog';
+
+vi.mock('next/dynamic', () => ({
+  default: () => function TestScene() { return <canvas aria-label="Test 3D scene" tabIndex={0}/>; },
+}));
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -52,6 +57,27 @@ describe('semantic showroom fallback', () => {
 });
 
 describe('scene failure recovery', () => {
+  it('returns to the catalog on non-bubbling WebGL context loss and preserves product selection', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({} as never);
+    const user = userEvent.setup();
+    render(<StorefrontExperience products={testProducts}/>);
+    await user.click(screen.getByRole('button', {name: 'Explore in 3D'}));
+    await user.click(screen.getByRole('button', {name: 'Inspect Lumen Mechanical Keyboard'}));
+    const canvas = screen.getByLabelText('Test 3D scene');
+    canvas.focus();
+    fireEvent(canvas, new Event('webglcontextlost', {bubbles: false}));
+
+    expect(screen.queryByLabelText('Test 3D scene')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('lost its graphics connection');
+    expect(screen.getByRole('button', {name: 'Browse products'})).toHaveFocus();
+    expect(screen.getByRole('button', {name: 'Browse products'})).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('region', {name: 'Selected product'})).toHaveTextContent('Lumen Mechanical Keyboard');
+
+    await user.click(screen.getByRole('button', {name: 'Explore in 3D'}));
+    expect(screen.getByLabelText('Test 3D scene')).not.toBe(canvas);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('keeps the conventional catalog when the scene throws during rendering', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({} as never);
