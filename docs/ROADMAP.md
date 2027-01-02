@@ -12,7 +12,7 @@ The roadmap advances only from repository evidence and verification. A new autom
 | 3. Cart and inventory-aware simulated checkout | Complete | Persistent cart; server repricing; idempotent guest checkout; transactional stock decrement; conflict/concurrency tests; secure receipt recovery; shared rate limits; explicit no-payment messaging. |
 | 4. Customer/admin authentication and authorization | Complete | Email/password registration/login/logout; secure revocable sessions; account-owned history; server-verified admin role; shared-persistence rate limits; safe admin bootstrap; authorization tests. |
 | 5. Product, inventory, and order administration | Complete on PR stack | Repository-managed media; validated product lifecycle; append-only inventory/admin audit; protected order workflow; transactional cancellation restock; focused integration/E2E tests. |
-| 6. Polish, accessibility, performance, and delivery | Planned | WCAG 2.2 AA verification; mobile/touch/keyboard/reduced-motion and runtime WebGL-failure fallback; asset audit; measured budgets; deployment/runbook docs; full clean verification. |
+| 6. Polish, accessibility, performance, and delivery | In progress | WCAG 2.2 AA verification; mobile/touch/keyboard/reduced-motion and runtime WebGL-failure fallback; asset audit; measured budgets; deployment/runbook docs; full clean verification. |
 
 ## Milestone 0 checklist
 
@@ -173,3 +173,9 @@ Milestone 4 is complete on the verified PR stack. Milestone 5 is implemented and
 - The detail panel in list and 3D modes resolves images from a versioned stable-ID allowlist. Product metadata changes do not break artwork links. New products without an entry retain the text inspection panel.
 - No upload endpoint, external image requests, or dependency changes. To add art for another product, commit its SVG, update the registry and asset ledger, and run the tests.
 - [PR #16](https://github.com/megamind294/3d-Store-/pull/16) passed [Quality gates](https://github.com/megamind294/3d-Store-/actions/runs/53172476952). Milestone 5 implementation is complete on the open stack; full browser end-to-end verification remains. Next: Milestone 6 browser, accessibility, performance and delivery verification.
+
+### 2027-01-02 — Runtime WebGL recovery
+
+- A runtime graphics-context loss switches to the conventional catalog, retains the selected product, and returns focus to Browse products if it was inside the scene. Re-entering 3D explicitly creates a fresh scene.
+- Component regression dispatches a non-bubbling canvas loss event and checks focus, selection, announcement, and retry. This is not a physical GPU or mobile-browser test.
+- Next: real browser smoke/checkout/admin scenarios, mobile and accessibility review, measured performance budgets, and rollout documentation. No deployment performed.
